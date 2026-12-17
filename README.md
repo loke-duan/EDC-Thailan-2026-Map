@@ -1,1 +1,63 @@
-# EDC-Thailan-2026-Map
+# EDC Thailand 2026 · 普吉岛舞台地图
+
+12 月 18–20 日 Rhythm Park 非官方离线助手。全部时间按泰国当地时间（UTC+7）显示，演出按官方排期推算，临时变动以现场公告为准。
+
+## 到场前
+
+用 Safari 打开已部署的 HTTPS 网址，通过分享菜单添加到主屏幕。从主屏幕联网打开，等右上角显示「离线可用」，收藏演出后开飞行模式重开验证。收藏只存在当前浏览器或主屏幕应用的本地存储中，清除站点数据会丢失。不同入口可能不共享数据。
+
+- **地图**　点舞台查看下一场和全天演出，轻触爱心收藏。双指缩放，拖动平移，用准星复位。原创示意图不代表实际方位、道路或距离，不能导航。没有经过授权和实地校准的官方底图，未启用 GPS 和步行估算。
+- **时间表**　横滑查看六舞台，绿线表示所选时间。点演出跳到地图对应舞台。日期按演出日归属，午夜后的时钟显示实际日历日期。
+- **我的行程**　按开演时间排序，倒计时以真实时钟为准。重叠场次都会标记冲突，首尾相接可以连续收藏。
+- 拖滑杆可逐分钟预览。「回到现在」恢复自动校时。开场前默认预览第一场，闭幕后仍可回看。右上角信息按钮可查数据核对时间和手动检查应用更新。更新来自部署站点，主办方改表后需要维护者重新导入并部署。
+
+## 本地运行
+
+使用 Node.js 24、npm 和 Python 3（仅导入需要）。安装依赖后，开发模式用 `npm run dev`，不注册离线缓存。按项目规范每次构建前递增补丁版本，在 [CHANGELOG](CHANGELOG.md) 记录该版本变更。
+
+```sh
+npm ci
+npm test
+npm version patch --no-git-tag-version
+# 将未发布变更归入上面生成的版本
+npm run build
+npm run preview -- --host 127.0.0.1 --strictPort
+```
+
+在本机访问 [生产预览](http://127.0.0.1:4173/)。已有 dist 时只需最后一条命令。不要直接双击 HTML。手机访问电脑的局域网 HTTP 地址无法可靠启用 Service Worker，需要受信任的 HTTPS。
+
+保持预览运行，在另一终端执行以下回归测试。Chrome 使用本机稳定版，WebKit 使用 Playwright 浏览器及对应 Linux 依赖。截图保存在 .local/。WebKit 模拟不能替代 iPhone 实机测试。
+
+```sh
+npm run e2e
+npx playwright install webkit
+ENGINE=webkit npm run e2e
+node tests/update.js
+```
+
+## 更新排期
+
+官方来源为 [周五](https://thailand.edc.com/en/set-times/day-1/)、[周六](https://thailand.edc.com/en/set-times/day-2/) 和 [周日](https://thailand.edc.com/en/set-times/day-3/)。同时下载英文与默认入口，确保抓取成功再导入。
+
+```sh
+mkdir -p .local
+for i in 1 2 3; do
+  curl -fsSL "https://thailand.edc.com/en/set-times/day-$i/" -o ".local/en$i.html" || exit 1
+  curl -fsSL "https://thailand.edc.com/set-times/day-$i/" -o ".local/$i.html" || exit 1
+done
+python3 scripts/import.py
+npm test
+git diff -- src/schedule.json
+```
+
+[导入脚本](scripts/import.py) 用官网场次 ID 关联收藏。此版官网时间戳的 UTC 字段直接对应页面当地钟面，脚本先核对 Full Schedule 的可见时间，再写入 +07:00。若网页结构、场次数或跨日样例变化，先人工对照来源，确认后再调整 [校验测试](tests/data.test.js)。[排期](src/schedule.json) 在构建时打包，区间采用左闭右开。
+
+## 更换地图
+
+确认素材使用许可后，将图片放入 public/，修改 [地图配置](src/map.json) 的 portrait 和 wide。分别填图片路径、宽高和按 stages 顺序排列的归一化锚点。左上角为原点，横向向右、纵向向下，均在 0 到 1 之间。Leaflet CRS.Simple 的坐标为 [(1-y)×H, x×W]。两种宽高比都要重新校准并验证标签。仅替换图片无法提供 GPS 定位。保留 [Leaflet 许可](public/leaflet-license.txt)。
+
+## Cloudflare Workers Static Assets
+
+[部署配置](wrangler.jsonc) 使用站点根路径和 dist/，无需后端、数据库或客户端密钥。按照上面的流程构建并测试。取得发布授权后，使用有目标账户权限的终端运行 `npx wrangler login` 和 `npx wrangler deploy`。参考 [Cloudflare 静态资源文档](https://developers.cloudflare.com/workers/static-assets/)。
+
+不要在构建后改写静态资源或开启会改写 HTML 的优化。构建脚本为每个资源生成 SHA-256 摘要，全量通过后才激活新版。部署后通过 HTTPS 验证离线标志、断网重开和收藏恢复。

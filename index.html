@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b1217" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <title>EDC Thailand 2026 · 普吉岛舞台地图</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="/icon.svg" alt="" width="38" />
+        <div>
+          <strong>EDC <i>THAILAND</i></strong
+          ><small>PHUKET &nbsp; / &nbsp; DEC 18–20, 2026</small>
+        </div>
+      </div>
+      <nav></nav>
+      <button id="info"><span id="ready">离线准备中</span> <b>ⓘ</b></button>
+    </header>
+    <section id="dates"></section>
+    <main>
+      <div id="map"></div>
+      <div id="tools">
+        <button aria-label="放大">＋</button><button aria-label="缩小">−</button
+        ><button aria-label="复位地图"></button>
+      </div>
+      <div id="notice">示意图，不能用于导航</div>
+      <div id="table" hidden></div>
+      <div id="trip" hidden></div>
+    </main>
+    <footer>
+      <div class="panel">
+        <div class="status">
+          <strong id="time"></strong><span id="mode"></span
+          ><span class="zone">泰国时间 · 按计划</span
+          ><button id="now">回到现在</button>
+        </div>
+        <input aria-label="预览演出时间" type="range" min="0" step="1" />
+        <div id="scale"></div>
+      </div>
+    </footer>
+    <dialog>
+      <button class="close" aria-label="关闭">×</button>
+      <article></article>
+    </dialog>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
