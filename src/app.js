@@ -54,7 +54,8 @@ const days = [18, 19, 20].map((n) => {
     end: Math.max(...rows.map((s) => s.end)),
   };
 });
-const safe = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+const safe = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const key = "edc-th-2026-dec";
 let saved = new Set(),
   storageError = false;
@@ -66,6 +67,7 @@ try {
 let { day, t, preview } = current(days, Date.now());
 let followClock = true;
 let view = 0,
+  tripDay,
   selected,
   registration;
 const slider = $("input[type=range]"),
@@ -75,7 +77,10 @@ $("nav").innerHTML = ["地图", "时间表", "我的行程"]
   .map((n, i) => `<button>${navIcons[i]}${n}</button>`)
   .join("");
 $("#dates").innerHTML = days
-  .map((d, i) => `<button>12.${d.n} <span>周${"五六日"[i]}</span></button>`)
+  .map(
+    (d, i) =>
+      `<button data-day="${d.n}">12.${d.n} <span>周${"五六日"[i]}</span></button>`,
+  )
   .join("");
 const map = L.map("map", {
   crs: L.CRS.Simple,
@@ -120,6 +125,10 @@ const hasFacilities = installFacilities(map, dialog, icon, (active) => {
   hideCards = active;
   paintMap();
 });
+$("#dates").insertAdjacentHTML(
+  "beforeend",
+  '<button id="all-days" hidden>全部</button>',
+);
 let hideCards = hasFacilities();
 let art,
   layout = config,
@@ -199,8 +208,15 @@ function paintMap() {
     const dy = (cy - 0.5) * height - (v - 0.5) * layout.height * 2 ** base;
     const factor = Math.min(1, (narrow ? 225 : 170) / Math.hypot(dx, dy));
     const name = s.name + " " + (a?.artist ?? "已结束");
-    el.innerHTML = `<span class="leader"></span><button class="badge" aria-label="打开 ${safe(s.name)}">${s.glyph}</button><button class="pin"><span class="label"><b>${s.name}</b><span>${a ? safe(a.artist) : "已结束"}</span><small>${a ? (live ? "至 " + clock(a.end) : clock(a.start) + " 开始") : "今日演出结束"}</small></span></button>`;
+    if (!el.firstChild)
+      el.innerHTML = `<span class="leader"></span><button class="badge" aria-label="打开 ${safe(s.name)}">${s.glyph}</button><button class="pin"><span class="label"><b>${s.name}</b><span></span><small></small></span></button>`;
     const pin = el.querySelector(".pin");
+    pin.querySelector(".label span").textContent = a?.artist ?? "已结束";
+    pin.querySelector("small").textContent = a
+      ? live
+        ? "至 " + clock(a.end)
+        : clock(a.start) + " 开始"
+      : "今日演出结束";
     pin.setAttribute("aria-label", name);
     pin.style.left = dx * factor + "px";
     pin.style.top = dy * factor + "px";
@@ -233,14 +249,14 @@ const favorites = () => sets.filter((r) => saved.has(r.id));
 function row(a, trip = false) {
   const s = stages.find((s) => s.id === a.stage);
   const clash = saved.has(a.id) && conflict(a, favorites());
-  return `<div class="row ${active(a, t) ? "playing" : ""}" style="--accent:${s.color}"><button data-go="${a.id}"><small>${trip ? stamp(a.start) : clock(a.start)} – ${clock(a.end)} ${trip ? s.name : ""}</small><strong>${safe(a.artist)}</strong>${clash ? "<em>时间冲突</em>" : ""}</button><button data-save="${a.id}" aria-label="收藏 ${clock(a.start)}" aria-pressed="${saved.has(a.id)}">${heart}</button></div>`;
+  return `<div class="row ${active(a, trip ? Date.now() : t) ? "playing" : ""}" style="--accent:${s.color}"><button data-go="${a.id}"><small>${trip ? stamp(a.start) : clock(a.start)} – ${clock(a.end)} ${trip ? s.name : ""}</small><strong>${safe(a.artist)}</strong>${clash ? "<em>时间冲突</em>" : ""}</button><button data-save="${a.id}" aria-label="收藏 ${safe(a.artist)} ${stamp(a.start)}" aria-pressed="${saved.has(a.id)}">${heart}</button></div>`;
 }
 function openStage(s, focus) {
   selected = s;
   const rows = day.rows.filter((a) => a.stage === s.id);
   const next = rows.find((a) => a.start > t);
   $("article").innerHTML =
-    `<h2 style="color:${s.color}">${s.glyph} ${s.name}</h2><p>12 月 ${day.n} 日 · ${next ? "下一场 " + clock(next.start) + " " + safe(next.artist) : "没有后续场次"}</p>${storageError ? "<p>存储不可用，收藏仅本次有效</p>" : ""}${rows.map((a) => row(a)).join("")}`;
+    `<h2 id="dialog-title" style="color:${s.color}">${s.glyph} ${s.name}</h2><p>${preview ? "预览 " + stamp(t) : "12 月 " + day.n + " 日"} · ${next ? "下一场 " + clock(next.start) + " " + safe(next.artist) : "没有后续场次"}</p>${storageError ? "<p>存储不可用，收藏仅本次有效</p>" : ""}${rows.map((a) => row(a)).join("")}`;
   if (!dialog.open) dialog.showModal();
   if (focus)
     dialog.querySelector(".playing")?.scrollIntoView({ block: "center" });
@@ -251,12 +267,18 @@ dialog.onclick = (e) => {
 };
 dialog.onclose = () => (selected = null);
 function itinerary() {
-  const list = favorites(),
+  const list = favorites().filter(
+      (a) => !tripDay || a.festivalDay === tripDay.n,
+    ),
     now = Date.now(),
     next = list.find((a) => a.start > now);
   const mins = next ? Math.ceil((next.start - now) / minute) : 0;
+  const countdown =
+    mins >= 60
+      ? Math.floor(mins / 60) + " 小时 " + (mins % 60) + " 分钟"
+      : mins + " 分钟";
   $("#trip").innerHTML =
-    `<section><h2>我的行程 · ${list.length}</h2><p>${next ? `距下一场 ${safe(next.artist)} 还有 ${Math.floor(mins / 60)} 小时 ${mins % 60} 分钟` : list.length ? "没有尚未开演的收藏" : "点击舞台，轻触爱心收藏演出。"}</p>${storageError ? "<p>存储不可用，收藏仅本次有效</p>" : ""}${list.map((a) => row(a, true)).join("")}</section>`;
+    `<section><h2>我的行程 · ${list.length}</h2><p>${next ? `距下一场 ${safe(next.artist)} 还有 ${countdown}` : list.length ? "收藏的演出均已开场" : tripDay ? "这一天还没有收藏。" : "在舞台的演出列表中点爱心，就能加入行程。"}</p>${storageError ? "<p>存储不可用，收藏仅本次有效</p>" : ""}${list.length ? list.map((a) => row(a, true)).join("") : '<button id="browse">查看时间表</button>'}</section>`;
 }
 function grid() {
   const start = day.start,
@@ -283,10 +305,15 @@ function render(rebuild = false) {
   $("nav")
     .querySelectorAll("button")
     .forEach((b, i) => b.setAttribute("aria-pressed", view === i));
+  $("#map").inert = view !== 0;
   $("#facilities").hidden = view !== 0;
+  $("#all-days").hidden = view !== 2;
+  $("#all-days").setAttribute("aria-pressed", !tripDay);
   $("#dates")
-    .querySelectorAll("button:not(#facilities)")
-    .forEach((b, i) => b.setAttribute("aria-pressed", day === days[i]));
+    .querySelectorAll("button[data-day]")
+    .forEach((b, i) =>
+      b.setAttribute("aria-pressed", (view === 2 ? tripDay : day) === days[i]),
+    );
   $("#time").textContent = stamp(t);
   $("#mode").textContent =
     (now < days[0].start
@@ -294,6 +321,15 @@ function render(rebuild = false) {
       : now >= days.at(-1).end
         ? "已结束 · "
         : "") + (preview ? "预览" : "现在");
+  slider.setAttribute("aria-valuetext", stamp(t) + " 泰国时间");
+  $("#timeline").textContent =
+    preview && $("#timeline").ariaExpanded !== "true"
+      ? "预览 · " + stamp(t)
+      : "时间轴";
+  $("#timeline").setAttribute(
+    "aria-label",
+    "时间轴 " + $("#mode").textContent + " " + stamp(t),
+  );
   slider.max = (day.end - day.start) / minute;
   slider.value = Math.floor((t - day.start) / minute);
   slider.style.setProperty("--p", (slider.value / slider.max) * 100 + "%");
@@ -318,15 +354,26 @@ function render(rebuild = false) {
     if (rebuild) grid();
     const y = ((t - day.start) / minute) * 1.6;
     $("hr").style.top = y + 44 + "px";
-    if (
-      rebuild ||
-      y < table.scrollTop ||
-      y > table.scrollTop + table.clientHeight - 60
-    )
-      table.scrollTop = Math.max(0, y - 90);
+    if (rebuild) table.scrollTop = Math.max(0, y - 90);
   }
+  const focused = document.activeElement;
+  const nextId = focused
+    .closest(".row")
+    ?.nextElementSibling?.querySelector("[data-save]")?.dataset.save;
   if (view === 2) itinerary();
   if (dialog.open && selected) openStage(selected);
+  if (!focused.isConnected && focused.matches(".row button")) {
+    const attr = focused.hasAttribute("data-save") ? "data-save" : "data-go";
+    const target = (dialog.open ? dialog : $("#trip")).querySelector(
+      `[${attr}="${focused.getAttribute(attr)}"]`,
+    );
+    if (target) target.focus({ preventScroll: true });
+    else
+      (
+        $(`#trip [data-save="${nextId}"]`) ||
+        $("#trip .row:last-child [data-save], #browse")
+      )?.focus();
+  }
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
@@ -335,13 +382,24 @@ document.addEventListener("click", (e) => {
     view = [...$("nav").children].indexOf(b);
     render(true);
   }
-  if (b.closest("#dates") && b.id !== "facilities") {
-    const d = days[[...$("#dates").children].indexOf(b)];
-    t = Math.min(d.end, d.start + t - day.start);
-    day = d;
-    followClock = false;
-    preview = true;
-    if (view === 2) view = 0;
+  if (b.id === "browse" || (b.closest("#dates") && b.id !== "facilities")) {
+    const d =
+      b.id === "browse"
+        ? tripDay
+        : days.find((day) => day.n === Number(b.dataset.day));
+    if (b.id === "browse") {
+      view = 1;
+      $("nav button:nth-child(2)").focus();
+    }
+    if (view === 2) {
+      tripDay = d;
+      $("#trip").scrollTop = 0;
+    } else if (d) {
+      t = Math.min(d.end, d.start + t - day.start);
+      day = d;
+      followClock = false;
+      preview = true;
+    }
     render(true);
   }
   if (b.dataset.save) {
@@ -361,10 +419,14 @@ document.addEventListener("click", (e) => {
     followClock = false;
     preview = true;
     view = 0;
+    hideCards = false;
     render();
     const i = stages.findIndex((s) => s.id === a.stage);
-    hideCards = false;
     map.setView(markers[i].getLatLng(), base + 0.55);
+    markers[i]
+      .getElement()
+      .querySelector(".badge")
+      .focus({ preventScroll: true });
     openStage(stages[i], true);
   }
 });
@@ -383,7 +445,7 @@ function sync(force = false) {
 $("#timeline").onclick = () => {
   const expanded = $("#preview").hidden;
   $("#timeline").ariaExpanded = String(expanded);
-  $("#preview").hidden = !expanded;
+  render();
 };
 $("#now").onclick = () => sync(true);
 function tick() {
@@ -405,7 +467,7 @@ installSurvey(map, locationDot, () => {
 $("#info").onclick = () => {
   selected = null;
   $("article").innerHTML =
-    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台和设施位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。道路与场地轮廓依卫星影像估绘，细线为支路，开放情况以现场为准。蓝点仅表示大致位置，不保存或上传实时定位。「GPS 校准」仅在确认时上传本次选点和定位。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
+    `<h2 id="dialog-title">EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台和设施位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。道路与场地轮廓依卫星影像估绘，细线为支路，开放情况以现场为准。蓝点仅表示大致位置，不保存或上传实时定位。「GPS 校准」仅在确认时上传本次选点和定位。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result" role="status"></p>`;
   dialog.showModal();
   $("#refresh").onclick = async () => {
     const output = $("#result");

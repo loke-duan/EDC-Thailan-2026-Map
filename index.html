@@ -21,12 +21,15 @@
           ><small>PHUKET &nbsp; / &nbsp; DEC 18–20, 2026</small>
         </div>
       </div>
-      <nav></nav>
+      <nav aria-label="主导航"></nav>
       <div class="utilities">
         <button id="gps" aria-controls="survey" aria-expanded="false">
           GPS 校准
         </button>
-        <button id="info"><span id="ready">离线准备中</span> <b>ⓘ</b></button>
+        <button id="info" aria-haspopup="dialog">
+          <span id="ready">离线准备中</span> <b aria-hidden="true">ⓘ</b
+          ><span class="sr-only">应用信息与更新</span>
+        </button>
       </div>
     </header>
     <section id="dates"></section>
@@ -73,7 +76,7 @@
         <div id="scale"></div>
       </div>
     </footer>
-    <dialog>
+    <dialog aria-labelledby="dialog-title">
       <button class="close" aria-label="关闭">×</button>
       <article></article>
     </dialog>

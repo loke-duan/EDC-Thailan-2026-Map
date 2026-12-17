@@ -59,12 +59,43 @@ try {
   await check("#time", "18 日 15:30");
   await page.screenshot({ path: ".local/" + engine + ".png" });
   await click(".pin");
-  await click("[data-save]");
+  const save = page.locator("dialog [data-save]").first();
+  await save.press("Enter");
+  assert.ok(await save.evaluate((el) => el === document.activeElement));
+  assert.equal(await save.getAttribute("aria-pressed"), "true");
   await click(".close");
   await click(".pin >> nth=1");
   await click("[data-save]");
   await click(".close");
   await click("nav button:nth-child(3)");
+  assert.equal(await page.locator("#trip em").count(), 2);
+  assert.ok(
+    await page
+      .locator(".badge")
+      .first()
+      .evaluate((el) => {
+        el.focus();
+        return document.activeElement !== el;
+      }),
+  );
+  await click("#dates button:nth-child(2)");
+  await check("#trip", "这一天还没有收藏");
+  await click("#browse");
+  assert.ok(await page.isVisible("#table"));
+  assert.equal(
+    await page.getAttribute('[data-day="19"]', "aria-pressed"),
+    "true",
+  );
+  await page.locator("#table").evaluate((el) => {
+    el.scrollTop = 240;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  assert.equal(
+    await page.locator("#table").evaluate((el) => el.scrollTop),
+    240,
+  );
+  await click("nav button:nth-child(3)");
+  await click("#all-days");
   assert.equal(await page.locator("#trip em").count(), 2);
   await click("#trip [data-go]");
   await check("dialog", "circuitGROUNDS");
@@ -74,6 +105,7 @@ try {
   await page.getByRole("button", { name: /Martin Garrix/ }).click();
   await check("#time", "19 日 23:12");
   await check("dialog .playing", "Martin Garrix");
+  await check("#timeline", "预览 · 19 日 23:12");
   await click(".close");
   await click("#tools button:last-child");
   await click("#cards");

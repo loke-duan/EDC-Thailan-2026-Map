@@ -47,6 +47,13 @@ button {
 button:hover {
   filter: brightness(1.18);
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 button:focus-visible {
   outline: 2px solid white;
 }
@@ -93,6 +100,7 @@ nav button,
 #info,
 #dates button,
 #now,
+#browse,
 #refresh {
   min-height: 40px;
   border-radius: 12px;
@@ -103,6 +111,7 @@ nav button,
 }
 nav button[aria-pressed="true"],
 #now,
+#browse,
 #refresh {
   background: #213123;
   color: var(--lime);
@@ -336,6 +345,9 @@ input::-webkit-slider-thumb {
   background: var(--bg);
   z-index: 510;
   overscroll-behavior: contain;
+}
+#table {
+  scroll-padding: 44px 0 0 53px;
 }
 .grid {
   display: grid;
@@ -662,6 +674,8 @@ em {
     height: 30px;
   }
   #timeline {
+    font-size: 12px;
+    padding-inline: 8px;
     bottom: 3px;
   }
 }
@@ -824,7 +838,7 @@ em {
   font-weight: 700;
 }
 @media (max-width: 800px) {
-  #dates:has(#facilities:not([hidden])) {
+  #dates:has(:is(#facilities, #all-days):not([hidden])) {
     padding-inline: 8px;
     gap: 5px;
   }
@@ -840,7 +854,7 @@ em {
   }
 }
 @media (max-width: 365px) {
-  #dates:has(#facilities:not([hidden])) span {
+  #dates:has(:is(#facilities, #all-days):not([hidden])) span {
     display: none;
   }
   .filters button {

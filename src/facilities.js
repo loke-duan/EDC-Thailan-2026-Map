@@ -92,7 +92,7 @@ export function installFacilities(map, dialog, icon, onChange) {
   updateTrigger();
   trigger.onclick = () => {
     const article = dialog.querySelector("article");
-    article.innerHTML = `<h2>场内设施</h2><p>按转载图估读，以现场指示为准。数字表示相邻设施数量，色环对应类别。点按数字可放大。</p>
+    article.innerHTML = `<h2 id="dialog-title">场内设施</h2><p>按转载图估读，以现场指示为准。数字表示相邻设施数量，色环对应类别。点按数字可放大。</p>
     <div class="filters">${types.map((t) => `<button data-type="${t.id}">${symbol(t)}${t.name}<small>${t.points.length}</small></button>`).join("")}</div>
     <div class="filter-actions"><button id="all">全选</button><button id="clear">清空</button><button id="done">查看地图</button></div>`;
     function refresh() {
