@@ -83,8 +83,9 @@ const map = L.map("map", {
   zoomAnimation: false,
   markerZoomAnimation: false,
 });
+let hideCards = false;
 let art,
-  layout,
+  layout = config,
   base,
   markers = [];
 function fit() {
@@ -92,7 +93,7 @@ function fit() {
   map.invalidateSize({ pan: false });
   const { x, y } = map.getSize();
   if (!x || !y) return;
-  layout = x / y > 1.18 ? config.wide : config.portrait;
+
   const { width: w, height: h, image } = layout;
   const bounds = [
     [0, 0],
@@ -100,7 +101,7 @@ function fit() {
   ];
   art?.remove();
   art = L.imageOverlay(image, bounds).addTo(map);
-  base = Math.log2(Math.min(x / w, y / h));
+  base = Math.log2(Math.min(x / w, (y - (x / y < 1.35 ? 128 : 76)) / h));
   map
     .setMinZoom(base - 0.7)
     .setMaxZoom(base + 2)
@@ -111,8 +112,8 @@ function fit() {
   ]);
   markers.forEach((m) => m.remove());
   markers = layout.anchors.map(([u, v], i) => {
-    const el = document.createElement("button");
-    el.className = "pin";
+    const el = document.createElement("div");
+    el.className = "point";
     el.style.setProperty("--accent", stages[i].color);
     el.onclick = () => openStage(stages[i]);
     return L.marker([(1 - v) * h, u * w], {
@@ -123,21 +124,51 @@ function fit() {
   paintMap();
 }
 function paintMap() {
-  const scale = 2 ** map.getZoom();
-  const space = layout.width * scale * (layout === config.wide ? 0.28 : 0.49);
-  const high = layout.height * scale * (layout === config.wide ? 0.38 : 0.315);
-  $("#map").classList.toggle(
-    "compact",
-    space < 137 || high < 87 || map.getZoom() < base - 0.15,
-  );
+  const hidden = map.getZoom() < base - 0.15 || hideCards;
+  $("#map").classList.toggle("points-only", hidden);
+  $("#cards").setAttribute("aria-pressed", String(!hidden));
+  const { x: width, y: height } = map.getSize();
+  const narrow = width / height < 1.35;
+  const compact = map.getZoom() < base - 0.15 || height < 340 || width < 345;
+  $("#map").classList.toggle("compact", compact);
+  // Callouts move independently. The round stage buttons stay at the image anchors.
+  const positions = narrow
+    ? [
+        [0.22, 0.13],
+        [0.78, 0.545],
+        [0.78, 0.13],
+        [0.78, 0.83],
+        [0.22, 0.52],
+        [0.22, 0.83],
+      ]
+    : [
+        [0.145, 0.37],
+        [0.855, 0.43],
+        [0.64, 0.11],
+        [0.665, 0.89],
+        [0.38, 0.4],
+        [0.37, 0.79],
+      ];
   markers.forEach((m, i) => {
     const s = stages[i],
       rows = day.rows.filter((r) => r.stage === s.id),
       a = rows.find((r) => t < r.end);
     const live = a && active(a, t);
     const el = m.getElement().firstChild;
-    el.innerHTML = `<span class="badge">${s.glyph}</span><span class="label"><b>${s.name}</b><span>${a ? safe(a.artist) : "已结束"}</span><small>${a ? (live ? "至 " + clock(a.end) : clock(a.start) + " 开始") : "今日演出结束"}</small></span>`;
-    el.setAttribute("aria-label", s.name + " " + (a?.artist ?? "已结束"));
+    const [u, v] = layout.anchors[i];
+    const [cx, cy] = positions[i];
+    const dx = (cx - 0.5) * width - (u - 0.5) * layout.width * 2 ** base;
+    const dy = (cy - 0.5) * height - (v - 0.5) * layout.height * 2 ** base;
+    const factor = Math.min(1, (narrow ? 225 : 170) / Math.hypot(dx, dy));
+    const name = s.name + " " + (a?.artist ?? "已结束");
+    el.innerHTML = `<span class="leader"></span><button class="badge" aria-label="打开 ${safe(s.name)}">${s.glyph}</button><button class="pin"><span class="label"><b>${s.name}</b><span>${a ? safe(a.artist) : "已结束"}</span><small>${a ? (live ? "至 " + clock(a.end) : clock(a.start) + " 开始") : "今日演出结束"}</small></span></button>`;
+    const pin = el.querySelector(".pin");
+    pin.setAttribute("aria-label", name);
+    pin.style.left = dx * factor + "px";
+    pin.style.top = dy * factor + "px";
+    const line = el.querySelector(".leader");
+    line.style.width = Math.hypot(dx, dy) * factor + "px";
+    line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
   });
 }
 map.on("zoomend", () => {
@@ -147,10 +178,19 @@ new ResizeObserver(fit).observe($("#map"));
 const controls = $("#tools").children;
 controls[0].onclick = () => map.zoomIn(0.5);
 controls[1].onclick = () => map.zoomOut(0.5);
-controls[2].innerHTML = icon(
+controls[2].innerHTML = icon("M3 5H21V19H3ZM7 10H17M7 14H13");
+controls[2].onclick = () => {
+  hideCards = $("#cards").getAttribute("aria-pressed") === "true";
+  if (!hideCards && map.getZoom() < base) map.setZoom(base);
+  paintMap();
+};
+controls[3].innerHTML = icon(
   "M12 2V6M12 18V22M2 12H6M18 12H22M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12",
 );
-controls[2].onclick = fit;
+controls[3].onclick = () => {
+  hideCards = false;
+  fit();
+};
 const favorites = () => sets.filter((r) => saved.has(r.id));
 function row(a, trip = false) {
   const s = stages.find((s) => s.id === a.stage);
@@ -283,6 +323,7 @@ document.addEventListener("click", (e) => {
     view = 0;
     render();
     const i = stages.findIndex((s) => s.id === a.stage);
+    hideCards = false;
     map.setView(markers[i].getLatLng(), base + 0.55);
     openStage(stages[i], true);
   }
@@ -314,7 +355,7 @@ document.addEventListener("visibilitychange", () => {
 $("#info").onclick = () => {
   selected = null;
   $("article").innerHTML =
-    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手</p><p>演出按计划推算，现场变动以主办方为准。地图仅示意舞台分组，不代表实际位置或步行路线。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
+    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手</p><p>演出按计划推算，现场变动以主办方为准。舞台位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
   dialog.showModal();
   $("#refresh").onclick = async () => {
     const output = $("#result");

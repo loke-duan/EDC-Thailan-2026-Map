@@ -10,7 +10,7 @@ const server = createServer((req, res) => {
     let bytes = readFileSync("dist" + file);
     if (broken && file === "/sw.js")
       bytes = bytes.toString().replace("edc-phuket-", "edc-phuket-broken-");
-    if (broken && file === "/island.svg") bytes = "corrupt";
+    if (broken && file === "/venue.svg") bytes = "corrupt";
     const mime = {
       js: "text/javascript",
       html: "text/html",

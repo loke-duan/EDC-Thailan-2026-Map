@@ -46,3 +46,21 @@ test("冲突双向，紧邻无冲突", () => {
   const [a, b, c] = [0, 1, 2].map((id) => ({ id, start: id, end: id + 2 }));
   assert.ok(conflict(a, [b]) && conflict(b, [a]) && !conflict(a, [a, c]));
 });
+test("十二月场图标中心与六舞台锚点一致", () => {
+  const centers = {
+    kineticFIELD: [198, 235],
+    circuitGROUNDS: [1182, 319],
+    neonGARDEN: [780, 104],
+    stereoBLOOM: [830, 1008],
+    bionicJUNGLE: [701, 338],
+    boomboxSTAGE: [830, 707],
+  };
+  assert.equal(config.anchors.length, 6);
+  config.stages.forEach(([stage], i) => {
+    const [x, y] = config.anchors[i];
+    assert.deepEqual(
+      [Math.round(x * config.width), Math.round(y * config.height)],
+      centers[stage],
+    );
+  });
+});

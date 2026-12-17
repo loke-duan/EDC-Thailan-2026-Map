@@ -653,3 +653,72 @@ em {
     bottom: 3px;
   }
 }
+#map {
+  background-color: #0c2130;
+  background-image:
+    radial-gradient(#335263 1px, transparent 1px),
+    radial-gradient(ellipse, #133948, #091a27);
+  background-size:
+    20px 20px,
+    100% 100%;
+}
+.point .badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border: 2px solid #11202c;
+}
+.point .badge svg {
+  width: 19px;
+}
+.point .label {
+  margin: 0;
+  padding: 7px 6px;
+}
+.leader {
+  position: absolute;
+  height: 2px;
+  top: -1px;
+  left: 0;
+  transform-origin: left;
+  background: var(--accent);
+  pointer-events: none;
+  box-shadow: 0 1px 3px #06181f;
+}
+.point .pin {
+  z-index: 2;
+}
+.compact .point .badge {
+  display: grid;
+  width: 22px;
+  height: 22px;
+}
+.compact .point .badge svg {
+  width: 14px;
+}
+.compact .point .label {
+  padding: 4px;
+  font-size: 10px;
+}
+@media (max-width: 800px) {
+  .point .badge {
+    width: 28px;
+    height: 28px;
+  }
+  .point .badge svg {
+    width: 16px;
+  }
+  .point .label {
+    padding: 5px;
+    min-width: 126px;
+    max-width: 142px;
+  }
+}
+.points-only .pin,
+.points-only .leader {
+  display: none;
+}
+#cards[aria-pressed="true"] {
+  color: var(--lime);
+}

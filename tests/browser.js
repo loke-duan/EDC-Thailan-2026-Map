@@ -1,8 +1,9 @@
+import config from "../src/map.json" with { type: "json" };
 import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 mkdirSync(".local", { recursive: true });
-const url = "http://127.0.0.1:4173/";
+const url = process.env.TEST_URL || "http://127.0.0.1:4173/";
 const engine = process.env.ENGINE || "chrome";
 const browser =
   engine === "webkit"
@@ -50,6 +51,16 @@ try {
   await check("dialog .playing", "Martin Garrix");
   await click(".close");
   await click("#tools button:last-child");
+  await click("#cards");
+  assert.equal(await page.locator(".pin:visible").count(), 0);
+  await click(".badge");
+  await check("dialog", "kineticFIELD");
+  await click(".close");
+  await click("#tools button:last-child");
+  await click("#tools button:nth-child(2)");
+  await page.locator(".points-only").waitFor();
+  assert.equal(await page.locator(".badge:visible").count(), 6);
+  await click("#tools button:last-child");
   await ctx.setOffline(true);
   await page.close();
   page = await ctx.newPage();
@@ -86,6 +97,20 @@ try {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(400);
     await page.screenshot({ path: ".local/" + engine + width + ".png" });
+    const image = await page.locator("img.leaflet-image-layer").boundingBox();
+    const points = await page
+      .locator(".point .badge")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => n.getBoundingClientRect().toJSON()),
+      );
+    assert.equal(points.length, 6);
+    points.forEach((pt, i) => {
+      const [u, v] = config.anchors[i];
+      assert.ok(Math.abs(pt.x + pt.width / 2 - image.x - image.width * u) < 2);
+      assert.ok(
+        Math.abs(pt.y + pt.height / 2 - image.y - image.height * v) < 2,
+      );
+    });
     const boxes = await page
       .locator(".pin")
       .evaluateAll((nodes) =>
@@ -97,7 +122,7 @@ try {
         a.left >= 0 && a.right <= width && a.top >= 0 && a.bottom <= height,
         JSON.stringify(a),
       );
-      for (const b of boxes)
+      for (const b of [...boxes, ...points])
         if (a !== b)
           assert.ok(
             a.right <= b.left ||
