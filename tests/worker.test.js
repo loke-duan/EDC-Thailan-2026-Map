@@ -11,6 +11,7 @@ const env = {
   SURVEY_LIMIT: { limit: () => ({ success: true }) },
   DB: {
     prepare: (sql) => ({
+      all: () => ({ results: db.prepare(sql).all() }),
       bind: (...args) => ({ run: () => db.prepare(sql).run(...args) }),
     }),
   },
@@ -105,4 +106,38 @@ test("自由选点按底图边界校验，原样入库并单独列出", async ()
   const row = db.prepare("SELECT * FROM samples WHERE point=?").get(point);
   assert.equal(summarize([row]).at(-1).point, point);
   assert.equal(summarize([row]).at(-1).status, "manual");
+});
+
+test("公共接口按新版贡献码去重，仅返回多人一致的偏移", async () => {
+  const read = async () =>
+    (await worker.fetch(new Request(origin + "/api/calibration"), env)).json();
+  let seq = 100;
+  async function submit(
+    id,
+    point = "map1:529:453",
+    accuracy = 5,
+    model = "map1",
+  ) {
+    const response = await send("POST", {
+      point,
+      model,
+      lat: 8.006315,
+      lng: 98.311075,
+      accuracy,
+      token: (seq++).toString(16).padStart(64, "0"),
+      contributor: id.toString(16).padStart(64, "0"),
+    });
+    assert.equal(response.status, 200);
+  }
+  for (let i = 0; i < 8; i++) await submit(1);
+  for (let i = 2; i <= 4; i++) await submit(i);
+  await submit(6, "map1:529:453", 20);
+  await submit(7, "map1:529:453", 5, "legacy");
+  await submit(8, "map1:480:453");
+  assert.deepEqual(await read(), { offset: null });
+  await submit(5);
+  assert.deepEqual(await read(), { offset: { dx: 10, dy: -5 } });
+  await submit(9, "map1:480:453");
+  await submit(10, "map1:480:453");
+  assert.deepEqual(await read(), { offset: null });
 });

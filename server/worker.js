@@ -1,3 +1,4 @@
+import { communityOffset } from "../src/calibration.js";
 import { pointIds, acceptable, isMapPoint } from "../src/quality.js";
 const reply = (status, code) =>
   Response.json({ code }, { status, headers: { "Cache-Control": "no-store" } });
@@ -15,6 +16,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    const ip = request.headers.get("CF-Connecting-IP") || "local";
+    if (url.pathname === "/api/calibration" && request.method === "GET") {
+      if (!(await env.SURVEY_LIMIT.limit({ key: ip })).success)
+        return reply(429, "retry");
+      const { results } = await env.DB.prepare(
+        "SELECT point,contributor,lat,lng,accuracy FROM (SELECT * FROM samples ORDER BY seq DESC LIMIT 2000) WHERE contributor LIKE 'map1:%' AND accuracy <= 15",
+      ).all();
+      return Response.json(
+        { offset: communityOffset(results) },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
     if (url.pathname !== "/api/survey") return reply(404, "missing");
     if (request.method !== "POST") return reply(405, "method");
     if (request.headers.get("Origin") !== url.origin)
@@ -23,7 +36,6 @@ export default {
       return reply(415, "json");
     const length = Number(request.headers.get("Content-Length"));
     if (!length || length > 1024) return reply(413, "size");
-    const ip = request.headers.get("CF-Connecting-IP") || "local";
     if (!(await env.SURVEY_LIMIT.limit({ key: ip })).success)
       return reply(429, "retry");
     let data;
@@ -43,10 +55,14 @@ export default {
       !acceptable(lat, lng, accuracy)
     )
       return reply(422, "excluded");
+    const vote =
+      data.model === "map1" && isMapPoint(point)
+        ? "map1:" + (await digest(contributor))
+        : contributor;
     await env.DB.prepare(
       "INSERT OR IGNORE INTO samples(key_hash,point,contributor,lat,lng,accuracy) VALUES(?,?,?,?,?,?)",
     )
-      .bind(key, point, contributor, lat, lng, accuracy)
+      .bind(key, point, vote, lat, lng, accuracy)
       .run();
     return reply(200, "accepted");
   },

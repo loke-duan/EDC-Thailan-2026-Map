@@ -1,3 +1,4 @@
+import { deviceCode } from "./corrections.js";
 import L from "leaflet";
 import config from "./map.json";
 import { acceptable } from "./quality.js";
@@ -7,7 +8,7 @@ const randomCode = () =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
 
-export function installSurvey(map, locationDot, showMap) {
+export function installSurvey(map, locationDot, calibrate, showMap) {
   const button = document.querySelector("#gps");
   const panel = document.querySelector("#survey");
   const cancel = document.querySelector("#cancel-survey");
@@ -30,7 +31,7 @@ export function installSurvey(map, locationDot, showMap) {
       <use href="#reticle" stroke="currentColor" stroke-width="3"/></svg>`,
     }),
   });
-  let pending, toastTimer;
+  let pending, toastTimer, applied;
   function move(pos) {
     if (button.disabled || panel.hidden) return;
     marker.setLatLng([
@@ -92,10 +93,6 @@ export function installSurvey(map, locationDot, showMap) {
       status.textContent = "请在支持定位的 HTTPS 页面打开地图";
       return;
     }
-    if (!navigator.onLine) {
-      status.textContent = "当前离线，请联网后再确认";
-      return;
-    }
     button.disabled = cancel.disabled = true;
     document.querySelector("nav").inert = true;
     marker.dragging.disable();
@@ -132,8 +129,16 @@ export function installSurvey(map, locationDot, showMap) {
           lng,
           accuracy,
           token: randomCode(),
-          contributor: randomCode(),
+          contributor: deviceCode(randomCode),
+          model: "map1",
         };
+        applied = calibrate(pending);
+      }
+      if (!navigator.onLine) {
+        status.textContent = applied
+          ? "本机已校准，联网后再确认上传"
+          : "未应用此点，请检查位置后重试";
+        return;
       }
       status.textContent = "正在同步…";
       const response = await fetch("/api/survey", {
@@ -145,12 +150,15 @@ export function installSurvey(map, locationDot, showMap) {
       if (!response.ok || (await response.json()).code !== "accepted")
         throw Error();
       close();
+      synced.textContent = applied
+        ? "本机已校准，校准点已同步到云端"
+        : "已同步，定位误差较大，未纠偏";
       synced.hidden = false;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => (synced.hidden = true), 3000);
     } catch (error) {
       status.textContent = pending
-        ? "未收到同步确认，请联网后重试"
+        ? "未收到同步确认，请再试一次"
         : error.code === 1
           ? "请允许精确定位后再确认"
           : "未获取位置，请稍后再确认";

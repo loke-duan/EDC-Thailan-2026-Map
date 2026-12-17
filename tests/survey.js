@@ -21,6 +21,8 @@ try {
     window.uploads = [];
     const original = window.fetch;
     window.fetch = async (url, opts) => {
+      if (url === "/api/calibration")
+        return Response.json({ offset: window.shared ?? null });
       if (url !== "/api/survey") return original(url, opts);
       window.uploads.push(JSON.parse(opts.body));
       return Response.json(
@@ -77,6 +79,7 @@ try {
   await p.getByText(/提交后无法撤回/).waitFor();
   await p.click("#cancel-survey");
   assert.equal(await p.locator(".crosshair").count(), 0);
+  await p.evaluate(() => locate(8.006315));
   await p.click("#gps");
   await p.locator(".crosshair").waitFor();
   await p.screenshot({ path: ".local/" + engine + "-survey.png" });
@@ -85,11 +88,11 @@ try {
     y = box.y + box.height / 2;
   await p.mouse.move(x, y);
   await p.mouse.down();
-  await p.mouse.move(x + 41, y - 26, { steps: 10 });
+  await p.mouse.move(x + 17, y - 10, { steps: 10 });
   await p.mouse.up();
   const result = await p.locator(".crosshair").boundingBox();
   const currentArt = await p.locator(".leaflet-image-layer").boundingBox();
-  assert.ok(result.x - box.x > 30 && result.y - box.y < -16);
+  assert.ok(result.x - box.x > 12 && result.y - box.y < -6);
   await p.click("#gps");
   await p.getByText(/允许精确定位/).waitFor();
   await p.evaluate(() => (window.accuracy = 31));
@@ -114,6 +117,57 @@ try {
       4,
   );
   assert.equal(await p.innerText("#gps"), "GPS 校准");
+  assert.equal(uploads[0].model, "map1");
+  async function checkDot(targetX, targetY) {
+    await p.locator(".gps-dot").waitFor();
+    const dot = await p.locator(".gps-dot").boundingBox();
+    const image = await p.locator(".leaflet-image-layer").boundingBox();
+    assert.ok(
+      Math.abs(dot.x + 9 - image.x - (targetX * image.width) / 920) < 2,
+    );
+    assert.ok(
+      Math.abs(dot.y + 9 - image.y - (targetY * image.height) / 700) < 2,
+    );
+  }
+  await checkDot(+px, +py);
+  assert.equal(
+    await p.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("edc-th-2026-dec-map1-samples")).length,
+    ),
+    1,
+  );
+  await p.evaluate(() => {
+    window.shared = { dx: -30, dy: 10 };
+    window.dispatchEvent(new Event("online"));
+  });
+  await p.waitForFunction(() =>
+    localStorage.getItem("edc-th-2026-dec-map1-shared")?.includes("-30"),
+  );
+  await checkDot(+px, +py);
+  if (new URL(url).port !== "5173") {
+    await ctx.setOffline(true);
+    await p.reload();
+    await p.evaluate(() => locate(8.006315));
+    await checkDot(+px, +py);
+    await p.evaluate(() =>
+      localStorage.removeItem("edc-th-2026-dec-map1-samples"),
+    );
+    await p.reload();
+    await p.evaluate(() => locate(8.006315));
+    await checkDot(489, 468);
+    await p.click("#gps");
+    await p.evaluate(() => (window.accuracy = 7));
+    await p.click("#gps");
+    await p.getByText(/本机已校准，联网后/).waitFor();
+    assert.equal(await p.evaluate(() => uploads.length), 0);
+    assert.equal(
+      await p.evaluate(() =>
+        JSON.parse(localStorage.getItem("edc-th-2026-dec-map1-code")),
+      ),
+      uploads[0].contributor,
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(engine, "校准拖动、隐私折叠、取消、定位校验、同步重试通过");
 } finally {

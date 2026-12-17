@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { locationModel } from "./corrections.js";
 import { installSurvey } from "./survey.js";
 import { installFacilities } from "./facilities.js";
 import "leaflet/dist/leaflet.css";
@@ -98,24 +99,28 @@ const locationDot = L.marker([0, 0], {
   keyboard: false,
   zIndexOffset: 2000,
 });
+const model = locationModel((pos) => {
+  if (
+    pos &&
+    !document.hidden &&
+    pos.x >= 0 &&
+    pos.x <= config.width &&
+    pos.y >= 0 &&
+    pos.y <= config.height
+  )
+    locationDot.setLatLng([config.height - pos.y, pos.x]).addTo(map);
+  else locationDot.remove();
+});
 let watchId;
 function updateLocation() {
   if (watchId != null) navigator.geolocation.clearWatch(watchId);
   watchId = undefined;
-  locationDot.remove();
+  model.locate(null);
   if (document.hidden || !navigator.geolocation || !window.isSecureContext)
     return;
   watchId = navigator.geolocation.watchPosition(
-    ({ coords: { latitude, longitude } }) => {
-      const { left, top, metersPerPixel } = config.mercator;
-      const projected = L.CRS.EPSG3857.project(L.latLng(latitude, longitude));
-      const x = (projected.x - left) / metersPerPixel;
-      const y = (top - projected.y) / metersPerPixel;
-      if (x >= 0 && x <= config.width && y >= 0 && y <= config.height)
-        locationDot.setLatLng([config.height - y, x]).addTo(map);
-      else locationDot.remove();
-    },
-    () => locationDot.remove(),
+    ({ coords }) => model.locate(coords),
+    () => model.locate(null),
     { enableHighAccuracy: true },
   );
 }
@@ -459,7 +464,7 @@ document.addEventListener("visibilitychange", () => {
     registration?.update().catch(() => {});
   }
 });
-installSurvey(map, locationDot, () => {
+installSurvey(map, locationDot, model.calibrate, () => {
   view = 0;
   $("#timeline").ariaExpanded = "false";
   render(true);
