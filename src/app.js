@@ -86,6 +86,36 @@ const map = L.map("map", {
   zoomAnimation: false,
   markerZoomAnimation: false,
 });
+const locationDot = L.marker([0, 0], {
+  icon: L.divIcon({ className: "gps-dot", iconSize: [18, 18] }),
+  title: "我的大致位置",
+  interactive: false,
+  keyboard: false,
+  zIndexOffset: 2000,
+});
+let watchId;
+function updateLocation() {
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  watchId = undefined;
+  locationDot.remove();
+  if (document.hidden || !navigator.geolocation || !window.isSecureContext)
+    return;
+  watchId = navigator.geolocation.watchPosition(
+    ({ coords: { latitude, longitude } }) => {
+      const { left, top, metersPerPixel } = config.mercator;
+      const projected = L.CRS.EPSG3857.project(L.latLng(latitude, longitude));
+      const x = (projected.x - left) / metersPerPixel;
+      const y = (top - projected.y) / metersPerPixel;
+      if (x >= 0 && x <= config.width && y >= 0 && y <= config.height)
+        locationDot.setLatLng([config.height - y, x]).addTo(map);
+      else locationDot.remove();
+    },
+    () => locationDot.remove(),
+    { enableHighAccuracy: true },
+  );
+}
+document.addEventListener("visibilitychange", updateLocation);
+updateLocation();
 const hasFacilities = installFacilities(map, dialog, icon, (active) => {
   hideCards = active;
   paintMap();
@@ -142,18 +172,18 @@ function paintMap() {
   const positions = narrow
     ? [
         [0.22, 0.13],
-        [0.78, 0.545],
+        [compact ? 0.83 : 0.78, 0.545],
         [0.78, 0.13],
         [0.78, 0.83],
         [0.22, 0.52],
-        [0.22, 0.83],
+        [0.22, 0.815],
       ]
     : [
-        [0.145, 0.37],
+        [0.105, 0.37],
         [0.855, 0.43],
         [0.64, 0.11],
         [0.665, 0.89],
-        [0.38, 0.4],
+        [compact ? 0.31 : 0.4, 0.4],
         [0.37, 0.79],
       ];
   markers.forEach((m, i) => {
@@ -288,7 +318,8 @@ function render(rebuild = false) {
     .join("");
   table.hidden = view !== 1;
   $("#trip").hidden = view !== 2;
-  $("#tools").hidden = $("#notice").hidden = view !== 0;
+  $("#tools").hidden = $("#timeline").hidden = view !== 0;
+  $("#preview").hidden = view !== 0 || $("#timeline").ariaExpanded !== "true";
   if (!view && markers.length) paintMap();
   if (view === 1) {
     if (rebuild) grid();
@@ -356,6 +387,11 @@ function sync(force = false) {
   if (followClock) ({ day, t, preview } = current(days, Date.now()));
   render(old !== day);
 }
+$("#timeline").onclick = () => {
+  const expanded = $("#preview").hidden;
+  $("#timeline").ariaExpanded = String(expanded);
+  $("#preview").hidden = !expanded;
+};
 $("#now").onclick = () => sync(true);
 function tick() {
   sync();
@@ -372,7 +408,7 @@ $("#gps").onclick = () => openSurvey();
 $("#info").onclick = () => {
   selected = null;
   $("article").innerHTML =
-    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。场地图与卫星影像的道路位置存在数十米偏差，暂不显示当前位置。可用「GPS 采集」记录现场校准点。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
+    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台和设施位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。道路与场地轮廓依卫星影像估绘，细线为支路，开放情况以现场为准。蓝点仅表示大致位置，不保存或上传实时定位。可用「GPS 校准」记录现场校准点。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
   dialog.showModal();
   $("#refresh").onclick = async () => {
     const output = $("#result");

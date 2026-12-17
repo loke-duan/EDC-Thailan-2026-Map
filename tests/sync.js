@@ -19,7 +19,8 @@ try {
   await ctx.addInitScript(() =>
     Object.defineProperty(navigator, "geolocation", {
       value: {
-        watchPosition(cb) {
+        watchPosition(cb, err, opts) {
+          if (!opts.timeout) return 2;
           window.fix = (accuracy = 7) =>
             cb({
               coords: { latitude: 8.00632, longitude: 98.31107, accuracy },
@@ -27,7 +28,8 @@ try {
             });
           return 1;
         },
-        clearWatch() {
+        clearWatch(id) {
+          if (id === 2) return;
           window.fix = null;
         },
       },
@@ -83,7 +85,10 @@ try {
   await p.getByText("离线可用").waitFor();
   await p.click("#gps");
   await p.locator("#contribute:enabled").waitFor();
-  assert.equal(await p.getAttribute("#contribute", "aria-pressed"), "true");
+  assert.equal(await p.innerText("#contribute"), "开启校准");
+  assert.equal(await p.innerText("#sync-status"), "");
+  await p.click("#contribute");
+  await p.click('#join [value="local"]');
   await p.locator("#records").getByText(/旧记录/).waitFor();
   const save = async (accuracy = 7) => {
     await p.click("#start");
@@ -160,7 +165,7 @@ try {
   assert.deepEqual(errors, []);
   console.log(
     web ? "WebKit" : "Chrome",
-    "共采默认开、确认、断网重开、失败重试、取消队列、备注排除、低精度过滤通过",
+    "开启校准、确认、断网重开、失败重试、取消队列、备注排除、低精度过滤通过",
   );
 } finally {
   await b.close();

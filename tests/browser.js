@@ -1,3 +1,4 @@
+import facilities from "../src/facilities.json" with { type: "json" };
 import config from "../src/map.json" with { type: "json" };
 import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
@@ -30,6 +31,30 @@ try {
   await page.clock.setFixedTime(new Date("2026-12-17T16:00:00+07:00"));
   await page.goto(url);
   await page.getByText("离线可用").waitFor();
+  assert.ok(await page.isHidden("#preview"));
+  await click("#timeline");
+  assert.ok(await page.isVisible("#preview"));
+  await click("#timeline");
+  assert.ok(await page.isHidden("#preview"));
+  const outside = await page.evaluate(
+    async ({ config, facilities }) => {
+      const svg = await (await fetch(config.image)).text();
+      const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+      const site = new Path2D(doc.querySelector("#site").getAttribute("d"));
+      const context = document.createElement("canvas").getContext("2d");
+      const { x, y } = doc.documentElement.viewBox.baseVal;
+      const points = config.anchors.map(([u, v]) => [
+        u * config.width,
+        v * config.height,
+      ]);
+      points.push(...facilities.flatMap((t) => t.points));
+      return points.filter(
+        ([a, b]) => !context.isPointInPath(site, a + x, b + y),
+      );
+    },
+    { config, facilities },
+  );
+  assert.deepEqual(outside, []);
   await check("#mode", "未开始");
   await check("#time", "18 日 15:30");
   await page.screenshot({ path: ".local/" + engine + ".png" });
@@ -112,6 +137,7 @@ try {
       .locator("img.leaflet-image-layer")
       .evaluate((i) => i.complete && i.naturalWidth > 0),
   );
+  await click("#timeline");
   await page.locator("input[type=range]").press("End");
   await check(".pin", "已结束");
   for (let i = 1; i <= 3; i++)
@@ -126,6 +152,9 @@ try {
   await check("#trip", "我的行程 · 2");
   await click("nav button:first-child");
   for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [1024, 768],
     [375, 667],
     [390, 710],
     [1280, 800],

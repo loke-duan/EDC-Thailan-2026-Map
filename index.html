@@ -23,7 +23,7 @@
       </div>
       <nav></nav>
       <div class="utilities">
-        <button id="gps" aria-haspopup="dialog">GPS 采集</button>
+        <button id="gps" aria-haspopup="dialog">GPS 校准</button>
         <button id="info"><span id="ready">离线准备中</span> <b>ⓘ</b></button>
       </div>
     </header>
@@ -35,11 +35,13 @@
         ><button id="cards" aria-label="演出卡片" aria-pressed="true"></button
         ><button aria-label="复位地图"></button>
       </div>
-      <div id="notice">据转载图绘制 · 不能导航</div>
+      <button id="timeline" aria-controls="preview" aria-expanded="false">
+        时间轴
+      </button>
       <div id="table" hidden></div>
       <div id="trip" hidden></div>
     </main>
-    <footer>
+    <footer id="preview" hidden>
       <div class="panel">
         <div class="status">
           <strong id="time"></strong><span id="mode"></span
@@ -55,14 +57,12 @@
       <article></article>
     </dialog>
     <dialog id="survey" aria-labelledby="survey-title">
-      <button class="close" aria-label="关闭采集">×</button>
-      <h2 id="survey-title">现场 GPS 采集</h2>
-      <p>点击开始才请求位置。共采默认开启，首次保存时确认是否加入。</p>
+      <button class="close" aria-label="关闭校准">×</button>
+      <h2 id="survey-title">GPS 校准</h2>
       <section class="sync-box">
         <div>
-          <button id="contribute" aria-pressed="true" disabled>
-            多人共采 · 开</button
-          ><span id="sync-status" role="status">待确认</span>
+          <button id="contribute" aria-pressed="false" disabled>开启校准</button
+          ><span id="sync-status" role="status"></span>
         </div>
         <details>
           <summary>同步范围与保留期限</summary>

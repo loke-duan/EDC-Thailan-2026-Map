@@ -162,6 +162,16 @@ main {
   font-family: inherit;
   background: radial-gradient(ellipse, #174353, #0b273b 72%);
 }
+#timeline[aria-expanded="true"] {
+  background: var(--lime);
+  color: var(--bg);
+}
+.gps-dot {
+  background: #1681ff;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px #1681ff50, 0 1px 5px #0009;
+}
 #map:after {
   content: "";
   position: absolute;
@@ -229,7 +239,7 @@ main {
   height: 32px;
 }
 #tools,
-#notice {
+#timeline {
   position: absolute;
   z-index: 500;
   background: #0a121aea;
@@ -248,12 +258,13 @@ main {
 #tools button + button {
   border-top: 1px solid var(--line);
 }
-#notice {
+#timeline {
   bottom: 16px;
   left: 18px;
-  color: #ccdadf;
-  padding: 6px 10px;
-  font-size: 12px;
+  color: var(--lime);
+  padding: 0 12px;
+  min-height: 36px;
+  font-size: 14px;
 }
 footer {
   border-top: 1px solid var(--line);
@@ -541,10 +552,9 @@ em {
     border: 0;
     border-left: 1px solid var(--line);
   }
-  #notice {
-    bottom: 8px;
+  #timeline {
+    bottom: 6px;
     left: 8px;
-    font-size: 10px;
   }
   footer {
     padding: 8px 16px 10px;
@@ -649,7 +659,7 @@ em {
   #tools button {
     height: 30px;
   }
-  #notice {
+  #timeline {
     bottom: 3px;
   }
 }
@@ -698,6 +708,7 @@ em {
   width: 14px;
 }
 .compact .point .label {
+  min-width: auto;
   padding: 4px;
   font-size: 10px;
 }

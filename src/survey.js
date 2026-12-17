@@ -24,19 +24,19 @@ const stages = map.stages.map(([name], i) => ({
   hint: "选安全可达的舞台正前方，备注与护栏的距离。",
 }));
 const landmarks = [
-  ["gate", "主入口", 1110, 835, "入口通道靠接驳区一端，注明实际闸口。"],
-  ["center", "中央道路交汇处", 803, 706, "Rainbow Road 与入口通道交汇处。"],
-  ["rainbow", "Rainbow Road 西端", 354, 510, "图中 Rainbow Road 左上端。"],
-  ["daisy", "Daisy Lane 西端", 406, 705, "靠 kineticFIELD 一侧的路口。"],
-  ["bend", "Daisy Lane 转弯处", 711, 852, "Daisy Lane 转向中央路口的折点。"],
+  ["gate", "主入口", 617, 493, "入口通道靠接驳区一端，注明实际闸口。"],
+  ["center", "中央道路交汇处", 519, 458, "Rainbow Road 与入口通道交汇处。"],
+  ["rainbow", "Rainbow Road 西端", 268, 361, "图中 Rainbow Road 左上端。"],
+  ["daisy", "Daisy Lane 西端", 264, 445, "靠 kineticFIELD 一侧的路口。"],
+  ["bend", "Daisy Lane 转弯处", 453, 528, "Daisy Lane 转向中央路口的折点。"],
   [
     "power",
     "Power Path 东北端",
-    1130,
-    462,
+    749,
+    300,
     "靠 circuitGROUNDS 一侧的道路端点。",
   ],
-  ["north", "中央支路北端", 829, 370, "中央路口通往 neonGARDEN 的支路尽头。"],
+  ["north", "中央支路北端", 516, 241, "中央路口通往 neonGARDEN 的支路尽头。"],
 ].map(([id, name, x, y, hint]) => ({ id, name, x, y, hint }));
 const points = [...stages, ...landmarks];
 for (const [name, items] of [
@@ -65,8 +65,8 @@ function refresh({ rows, enabled: active }) {
   enabled = active;
   records = rows;
   toggle.disabled = false;
-  toggle.setAttribute("aria-pressed", String(enabled !== false));
-  toggle.textContent = enabled !== false ? "多人共采 · 开" : "多人共采 · 关";
+  toggle.setAttribute("aria-pressed", String(enabled === true));
+  toggle.textContent = enabled ? "关闭校准" : "开启校准";
   const count = (state) => rows.filter((r) => r.cloud?.state === state).length;
   const waiting = count("queued");
   const labels = [];
@@ -74,7 +74,7 @@ function refresh({ rows, enabled: active }) {
   if (waiting) labels.push("待上传 " + waiting);
   if (enabled) labels.push("已同步 " + count("sent"));
   $("#sync-status").textContent =
-    labels.join(" · ") || (enabled === null ? "首次保存时确认" : "仅本机");
+    labels.join(" · ") || (enabled === false ? "仅本机" : "");
   showRecords();
 }
 function askToJoin() {
@@ -86,7 +86,7 @@ function askToJoin() {
   });
 }
 toggle.onclick = async () => {
-  const next = enabled === false;
+  const next = !enabled;
   if (next && !(await askToJoin())) return;
   if (
     !next &&

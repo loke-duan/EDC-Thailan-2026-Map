@@ -1,42 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1492 1080" width="1492" height="1080">
-<title>Rhythm Park · 十二月舞台相对位置示意</title>
-<defs>
-  <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#a3d6d0" opacity=".24"/></pattern>
-  <pattern id="hatch" width="15" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path stroke="#86bcd1" stroke-width="4" d="M0 0V15"/></pattern>
-  <path id="site" d="M66 310L269 124H438L480 454H611L714 22H878L964 248L1246 329L1278 457L1437 523L1173 1049L924 986L871 1060H765L278 718H69Z"/>
-  <clipPath id="edge"><use href="#site"/></clipPath>
-  <g id="arena" fill="none" stroke="currentColor"><circle r="87" stroke-width="4" opacity=".52"/><circle r="106" stroke-width="7" stroke-dasharray="3 13" opacity=".62"/><path d="M-75 -72Q0 -148 75 -72" stroke-width="16" stroke-linecap="round"/></g>
-  <path id="avenues" d="M354 510L803 706L1110 835M406 705L711 852L803 706L1130 462M803 706L829 370"/>
-</defs>
-<use href="#site" fill="#153b40" stroke="#529b93" stroke-width="9" stroke-linejoin="round"/>
-<g clip-path="url(#edge)">
-  <g opacity=".21">
-    <path fill="#fca2e2" d="M0 0H523L437 538L0 650Z"/>
-    <path fill="#c0a1ff" d="M600 0H990L960 290L611 254Z"/>
-    <path fill="#a4f565" d="M610 254L838 282L781 655L470 504Z"/>
-    <path fill="#64deff" d="M840 280L1330 214L1242 485L849 643Z"/>
-    <path fill="#ffe367" d="M389 556L791 727L709 833L403 683Z"/>
-    <path fill="#ffb264" d="M805 745L1121 869L888 1110H678L570 917Z"/>
-    <path fill="url(#hatch)" d="M1182 466L1480 532L1170 1050L1000 1000Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="450 110 920 700" width="920" height="700">
+  <title>Rhythm Park · 北向上场地示意图</title>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#a3d6d0" opacity=".24"/></pattern>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path stroke="#86bcd1" stroke-width="3" d="M0 0V10"/></pattern>
+    <path id="site" d="M480 346L533 234Q559 183 587 181L701 168Q724 164 724 189L730 404Q730 425 750 425L902 421Q937 420 925 386L901 290L885 182Q881 151 916 148L1020 132L1057 298Q1060 312 1074 311L1228 318L1201 402Q1198 423 1220 431L1346 474L1261 591L1184 731Q1175 749 1154 742L1006 697L974 777Q969 795 948 783L642 561Q636 555 615 556L516 560Q495 560 499 541L524 415Q526 403 504 400Q469 395 480 346Z"/>
+    <clipPath id="edge"><use href="#site"/></clipPath>
+    <g id="arena" fill="none" stroke="currentColor"><circle r="48" stroke-width="2" opacity=".52"/><circle r="59" stroke-width="4" stroke-dasharray="2 7" opacity=".62"/><path d="M-41 -39Q0 -82 41 -39" stroke-width="9" stroke-linecap="round"/></g>
+    <path id="avenues" d="M718 471L969 568L1067 603M714 555Q717 560 727 564L886 634Q903 642 915 630L969 568M969 568L978 410Q978 388 966 351M1043 595L1071 528Q1076 515 1090 503L1199 410"/>
+    <path id="secondary" d="M714 555L712 495Q712 465 731 425L726 304M730 425Q816 428 906 420Q936 418 925 384L901 290M1043 595L1006 697M1001 579L1037 511L1076 451M1199 410L1228 318M573 250L484 346M643 558L845 702L962 781"/>
+  </defs>
+  <use href="#site" fill="#153b40" stroke="#529b93" stroke-width="5" stroke-linejoin="round"/>
+  <g clip-path="url(#edge)">
+    <g opacity=".21">
+      <path fill="#fca2e2" d="M470 148H744L730 425L718 471L505 542H460Z"/>
+      <path fill="#c0a1ff" d="M869 110H1063L1060 313L900 292Z"/>
+      <path fill="#a4f565" d="M900 292L1060 313L966 351L969 568L718 471L730 425L930 416Z"/>
+      <path fill="#64deff" d="M966 351L1060 313L1240 300L1199 410L1076 521L1043 595L969 568Z"/>
+      <path fill="#ffe367" d="M718 471L969 568L903 638L714 555Z"/>
+      <path fill="#ffb264" d="M714 555L903 638L969 568L1043 595L970 810L620 563Z"/>
+      <path fill="url(#hatch)" d="M1199 410L1360 462L1180 760L1006 697L1043 595L1076 521Z"/>
+    </g>
+    <use href="#site" fill="url(#grid)"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#secondary" stroke="#102c36" stroke-width="12"/>
+      <use href="#secondary" stroke="#32575e" stroke-width="7"/>
+      <use href="#avenues" stroke="#091f29" stroke-width="23"/>
+      <circle cx="969" cy="568" r="43" fill="#35636c" stroke="#091f29" stroke-width="5"/>
+      <use href="#avenues" stroke="#35636c" stroke-width="16"/>
+      <use href="#avenues" stroke="#c8e4dd" stroke-width="1.8" stroke-dasharray="4 6"/>
+    </g>
+    <g font-family="sans-serif" font-weight="bold" font-size="14" fill="#daf3ef" stroke="#102c36" stroke-width="3.5" paint-order="stroke" text-anchor="middle">
+      <text transform="translate(822 516) rotate(21)">RAINBOW ROAD</text>
+      <text transform="translate(807 605) rotate(24)">DAISY LANE</text>
+      <text transform="translate(1135 471) rotate(-41)">POWER PATH</text>
+      <text transform="translate(1038 599) rotate(20)" font-size="18">入口</text>
+      <text x="1170" y="603" font-size="18">接驳区</text>
+    </g>
+    <use href="#arena" color="#fca2e2" transform="translate(568 314) rotate(-43)"/>
+    <use href="#arena" color="#64deff" transform="translate(1171 354) rotate(22) scale(.85)"/>
+    <use href="#arena" color="#c0a1ff" transform="translate(950 192) rotate(-8) scale(.85)"/>
+    <use href="#arena" color="#ffb264" transform="translate(943 734) rotate(200) scale(.78)"/>
+    <use href="#arena" color="#a4f565" transform="translate(949 390) rotate(-15) scale(.34)"/>
+    <use href="#arena" color="#ffe367" transform="translate(978 555) rotate(-35) scale(.43)"/>
   </g>
-  <use href="#site" fill="url(#grid)"/>
-  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
-    <use href="#avenues" stroke="#091f29" stroke-width="43"/>
-    <use href="#avenues" stroke="#35636c" stroke-width="32"/>
-    <use href="#avenues" stroke="#c8e4dd" stroke-width="3" stroke-dasharray="6 11"/>
-  </g>
-  <g font-family="sans-serif" font-weight="bold" font-size="26" fill="#daf3ef" stroke="#102c36" stroke-width="6" paint-order="stroke" text-anchor="middle">
-    <text transform="translate(528 566) rotate(24)">RAINBOW ROAD</text>
-    <text transform="translate(555 807) rotate(26)">DAISY LANE</text>
-    <text transform="translate(990 589) rotate(-37)">POWER PATH</text>
-    <text transform="translate(1032 786) rotate(23)" font-size="34">入口</text>
-    <text x="1220" y="669" font-size="30">接驳区</text>
-  </g>
-  <use href="#arena" color="#fca2e2" transform="translate(198 235) rotate(-40)"/>
-  <use href="#arena" color="#64deff" transform="translate(1182 319) rotate(25)"/>
-  <use href="#arena" color="#c0a1ff" transform="translate(780 104)"/>
-  <use href="#arena" color="#ffb264" transform="translate(830 1008) rotate(180)"/>
-  <use href="#arena" color="#a4f565" transform="translate(701 338) scale(.73)"/>
-  <use href="#arena" color="#ffe367" transform="translate(830 707) scale(.6)"/>
-</g>
 </svg>

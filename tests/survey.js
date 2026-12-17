@@ -22,6 +22,11 @@ try {
     Object.defineProperty(navigator, "geolocation", {
       value: {
         watchPosition(ok, err, opts) {
+          if (!opts.timeout) {
+            window.locate = (latitude) =>
+              ok({ coords: { latitude, longitude: 98.311075 } });
+            return 1;
+          }
           window.calls++;
           window.report = (accuracy, age = 0) =>
             ok({
@@ -43,6 +48,19 @@ try {
   p.setDefaultTimeout(12000);
   await p.goto(url);
   if (!url.includes("5173")) await p.getByText("离线可用").waitFor();
+  await p.evaluate(() => locate(8.006315));
+  await p.locator(".gps-dot").waitFor();
+  const blue = await p.locator(".gps-dot").boundingBox();
+  const art = await p.locator(".leaflet-image-layer").boundingBox();
+  // Independent landmark at 8.006315, 98.311075: central plaza.
+  assert.ok(
+    Math.abs(blue.x + blue.width / 2 - art.x - (art.width * 519) / 920) < 2,
+  );
+  assert.ok(
+    Math.abs(blue.y + blue.height / 2 - art.y - (art.height * 458) / 700) < 2,
+  );
+  await p.evaluate(() => locate(0));
+  assert.equal(await p.locator(".gps-dot").count(), 0);
   await p.locator(".pin").first().click();
   await p.click(".stage-survey");
   assert.equal(await p.inputValue("#target"), "kineticfield");
@@ -97,7 +115,7 @@ try {
   assert.equal(stage.samples, 3);
   assert.equal(stage.accuracyM, 6);
   assert.equal(stage.note, "正前方 5 米");
-  assert.equal(stage.point.x, 198);
+  assert.equal(stage.point.x, 118);
   assert.equal(stage.latitude, 8.006315);
   assert.equal(stage.longitude, 98.311075);
   assert.ok(Date.parse(stage.capturedAt));
