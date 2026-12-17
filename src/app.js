@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "./style.css";
 import data from "./schedule.json";
 import config from "./map.json";
+import { version } from "../package.json";
 import {
   minute,
   stamp,
@@ -361,7 +362,7 @@ document.addEventListener("visibilitychange", () => {
 $("#info").onclick = () => {
   selected = null;
   $("article").innerHTML =
-    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手</p><p>演出按计划推算，现场变动以主办方为准。舞台位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
+    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。场地图与卫星影像的道路位置存在数十米偏差，暂未启用 GPS 定位。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
   dialog.showModal();
   $("#refresh").onclick = async () => {
     const output = $("#result");

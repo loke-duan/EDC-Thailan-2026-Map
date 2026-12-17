@@ -63,8 +63,18 @@ git diff -- src/schedule.json
 
 更换底图前先核实许可。将图片放入 public/，更新 image、width、height、source 和按 stages 顺序排列的 anchors。用左上角原点的横纵像素分别除以宽高得到归一化坐标。Leaflet CRS.Simple 的坐标为 [(1-y)×H, x×W]。同步核对测试中的图标中心、来源说明和离线故障测试路径。保留 [Leaflet 许可](public/leaflet-license.txt)。
 
+### GPS 校准状态
+
+当前版本不请求位置权限。[EDMDb](https://edmdb.net/venues/rhythm-park) 和 [Time Out](https://www.timeout.com/phuket/music/see-photos-rhythm-park-edc-thailand) 的场馆标记相距约 22 米，只适合查找场馆，不能当作同一个精确的场内控制点。
+
+2026-12-17 对照 [Esri World Imagery 卫星影像](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=98.303,8.003,98.315,8.011&bboxSR=4326&imageSR=3857&size=1440,970&format=jpg&f=image)（Vantor，2026-04-26，中心位置元数据标称精度 8.47 米），估读 Rainbow Road 西端、Daisy Lane 西端和折点、中央交汇处、北侧支路端点及 Power Path 端点。每次保留一个点用于检查，用其余五点拟合卫星影像到场地图的变换。相似变换的留出均方根误差折合约 35 米，仿射变换约 42 米，最差约 64 米。结果反映两个图面的匹配程度，未包含手机定位误差。临时舞台不能从该期影像中确认。
+
+启用定位前，需要在场内不同方向采集可明确对应的实测坐标、手机报告的精度和采集时间，另留独立检查点复核入口、道路和舞台周边。仅使用场馆搜索结果或图片边界不能校准当前位置。
+
 ## Cloudflare Workers Static Assets
 
-[部署配置](wrangler.jsonc) 使用站点根路径和 dist/，无需后端、数据库或客户端密钥。按照上面的流程构建并测试。取得发布授权后，使用有目标账户权限的终端运行 `npx wrangler login` 和 `npx wrangler deploy`。参考 [Cloudflare 静态资源文档](https://developers.cloudflare.com/workers/static-assets/)。
+[生产站点](https://edc-thailand-map.loke-duan.workers.dev/) 已通过 Workers Builds 连接本仓库。推送到 `main` 会在仓库根目录运行 `npm run build`，通过测试并生成 dist/ 后运行 `npx wrangler deploy`。无需提交 dist/，也无需将 Cloudflare 令牌写入仓库。含文档的推送同样会触发构建，推送前按项目规范更新版本与 [CHANGELOG](CHANGELOG.md)。
+
+在 Cloudflare 的 edc-thailand-map 项目中查看 Builds 日志，核对提交与部署结果。关闭自动构建后，推送不会更新生产站点。仅在需要手动部署且已获授权时，从已验证的构建目录所在项目根目录运行 `npx wrangler deploy`。参见 [Workers 构建分支说明](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) 和[静态资源配置](wrangler.jsonc)。
 
 不要在构建后改写静态资源或开启会改写 HTML 的优化。构建脚本为每个资源生成 SHA-256 摘要，全量通过后才激活新版。部署后通过 HTTPS 验证离线标志、断网重开和收藏恢复。
