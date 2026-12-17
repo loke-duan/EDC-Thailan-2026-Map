@@ -1,5 +1,24 @@
 {
-  "name":"edc-thailand-map",
-  "compatibility_date":"2026-12-17",
-  "assets":{"directory":"./dist"}
+  "name": "edc-thailand-map",
+  "compatibility_date": "2026-12-17",
+  "main": "server/worker.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "edc-phuket-dec26-survey",
+      "database_id": "93551fdb-7c52-4722-9c16-0bbb51b8bcb4",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "SURVEY_LIMIT",
+      "namespace_id": "261218",
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
 }

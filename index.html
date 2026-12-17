@@ -57,7 +57,24 @@
     <dialog id="survey" aria-labelledby="survey-title">
       <button class="close" aria-label="关闭采集">×</button>
       <h2 id="survey-title">现场 GPS 采集</h2>
-      <p>用于校准场地图。点击开始才请求位置，仅在本机保存，不会自动上传。</p>
+      <p>点击开始才请求位置。共采默认开启，首次保存时确认是否加入。</p>
+      <section class="sync-box">
+        <div>
+          <button id="contribute" aria-pressed="true" disabled>
+            多人共采 · 开</button
+          ><span id="sync-status" role="status">待确认</span>
+        </div>
+        <details>
+          <summary>同步范围与保留期限</summary>
+          <p>
+            加入后，新保存的场内点位、经纬度、精度和随机去重码发往 Cloudflare
+            供维护者校准地图。备注与旧记录不上传。离线记录会在联网或重开时补传。
+          </p>
+          <p>
+            关闭后停止当前采集，取消未发送的队列。已提交的记录不撤回，维护者每次整理校准数据后清理原始点位，无固定到期日。平台备份可能留存更久。
+          </p>
+        </details>
+      </section>
       <label for="target">所在舞台或地标</label>
       <select id="target"></select>
       <div class="survey-preview">
@@ -83,6 +100,20 @@
         ><button id="share" hidden>分享</button>
       </div>
       <div id="records"></div>
+    </dialog>
+    <dialog id="join" aria-labelledby="join-title">
+      <h2 id="join-title">加入多人共采？</h2>
+      <p>
+        将本次和后续新保存的场内点位、精确经纬度、定位精度和随机去重码发往
+        Cloudflare，供维护者校准地图。备注和旧记录不上传。
+      </p>
+      <p>
+        离线时先存本机，联网后补传。关闭会取消未发送的记录。已提交的数据不撤回，维护者每次整理后清理原始点位，无固定到期日。平台备份可能留存更久。
+      </p>
+      <form method="dialog" class="survey-actions">
+        <button value="local">仅存本机</button
+        ><button value="join">加入共采</button>
+      </form>
     </dialog>
     <script type="module" src="/src/app.js"></script>
   </body>

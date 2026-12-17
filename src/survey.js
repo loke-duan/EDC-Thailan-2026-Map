@@ -1,3 +1,10 @@
+import {
+  readSurvey,
+  insertRecord,
+  deleteRecord,
+  setSharing,
+  installSync,
+} from "./sync.js";
 import map from "./map.json";
 import { version } from "../package.json";
 import { stamp } from "./time.js";
@@ -49,30 +56,56 @@ let session,
   memoryOnly = false;
 const pending = new Set();
 
-// Wait for the transaction to commit before showing a successful save.
-function access(action) {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open("edc-phuket-dec-2026-survey", 1);
-    req.onupgradeneeded = () =>
-      req.result.createObjectStore("points", { keyPath: "id" });
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const db = req.result;
-      try {
-        const tx = db.transaction("points", "readwrite");
-        const store = tx.objectStore("points");
-        action?.(store);
-        const all = store.getAll();
-        tx.oncomplete = () => resolve(all.result);
-        tx.onabort = () => reject(tx.error);
-      } catch (e) {
-        reject(e);
-      } finally {
-        db.close();
-      }
-    };
+const toggle = $("#contribute");
+let enabled = null;
+const sync = installSync((snapshot) => {
+  if (!memoryOnly && panel.open) refresh(snapshot);
+});
+function refresh({ rows, enabled: active }) {
+  enabled = active;
+  records = rows;
+  toggle.disabled = false;
+  toggle.setAttribute("aria-pressed", String(enabled !== false));
+  toggle.textContent = enabled !== false ? "多人共采 · 开" : "多人共采 · 关";
+  const count = (state) => rows.filter((r) => r.cloud?.state === state).length;
+  const waiting = count("queued");
+  const labels = [];
+
+  if (waiting) labels.push("待上传 " + waiting);
+  if (enabled) labels.push("已同步 " + count("sent"));
+  $("#sync-status").textContent =
+    labels.join(" · ") || (enabled === null ? "首次保存时确认" : "仅本机");
+  showRecords();
+}
+function askToJoin() {
+  const join = document.querySelector("#join");
+  join.returnValue = "local";
+  return new Promise((resolve) => {
+    join.onclose = () => resolve(join.returnValue === "join");
+    join.showModal();
   });
 }
+toggle.onclick = async () => {
+  const next = enabled === false;
+  if (next && !(await askToJoin())) return;
+  if (
+    !next &&
+    enabled &&
+    !confirm(
+      "关闭共采将停止本轮定位并取消未发送的上传，已提交数据不撤回。确定关闭？",
+    )
+  )
+    return;
+  if (!next && session) finish();
+  toggle.disabled = true;
+  try {
+    refresh(await setSharing(next));
+    sync();
+  } catch {
+    toggle.disabled = false;
+    status.textContent = "设置未保存，请重试。";
+  }
+};
 function stop() {
   if (session) {
     clearTimeout(session.timer);
@@ -190,7 +223,7 @@ function exportFile() {
     appVersion: version,
     crs: "WGS84",
     exportedAt: new Date().toISOString(),
-    records,
+    records: records.map(({ cloud, ...local }) => local),
   };
   return new File(
     [JSON.stringify(payload, null, 2)],
@@ -217,6 +250,7 @@ $("#share").onclick = async () => {
   }
 };
 function showRecords() {
+  if (memoryOnly) toggle.disabled = true;
   $("#count").textContent =
     (memoryOnly ? "请立即导出" : "本机记录") + " · " + records.length;
   $("#download").disabled = !records.length;
@@ -232,6 +266,11 @@ function showRecords() {
       remove = document.createElement("button");
     text.textContent =
       (pending.has(r.id) ? "未写入 · " : "") +
+      ({
+        sent: "已同步 · ",
+        queued: "待上传 · ",
+        excluded: "仅本机（场外或精度超过 30 米） · ",
+      }[r.cloud?.state] || "") +
       r.point.name +
       " · ±" +
       r.accuracyM.toFixed(1) +
@@ -241,9 +280,16 @@ function showRecords() {
       (r.note ? "\n" + r.note : "");
     remove.textContent = "删除";
     remove.onclick = async () => {
-      if (!confirm("删除这条采集记录？此操作不可撤销。")) return;
+      if (
+        !confirm("仅删除本机记录，取消待上传项。已提交数据不撤回。确定删除？")
+      )
+        return;
       try {
-        if (!pending.has(r.id)) await access((store) => store.delete(r.id));
+        if (!pending.has(r.id)) {
+          const snapshot = await deleteRecord(r.id);
+          if (!memoryOnly) refresh(snapshot);
+          sync();
+        }
         pending.delete(r.id);
         records = records.filter((t) => t.id !== r.id);
         showRecords();
@@ -270,7 +316,9 @@ save.onclick = async () => {
   save.disabled = start.disabled = target.disabled = true;
   try {
     if (memoryOnly) throw Error();
-    records = await access((store) => store.add(record));
+    if (enabled === null) refresh(await setSharing(await askToJoin()));
+    refresh(await insertRecord(record, enabled));
+    sync();
     status.textContent = name + " 已保存到本机。可重复采集或选择下一处。";
   } catch {
     memoryOnly = true;
@@ -291,7 +339,8 @@ export async function openSurvey(id) {
   panel.scrollTop = 0;
   if (!memoryOnly) {
     try {
-      records = await access();
+      refresh(await readSurvey());
+      sync();
     } catch {
       memoryOnly = true;
     }

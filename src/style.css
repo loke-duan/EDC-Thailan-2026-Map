@@ -1030,3 +1030,48 @@ em {
     font-size: 17px;
   }
 }
+.sync-box {
+  background: #16242d;
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 14px;
+}
+.sync-box > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sync-box summary,
+#sync-status {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sync-box summary {
+  cursor: pointer;
+  padding-top: 9px;
+}
+#survey #contribute {
+  background: var(--lime);
+  color: #11220b;
+  flex: none;
+}
+#sync-status {
+  text-align: right;
+}
+#survey #contribute[aria-pressed="true"],
+#join button[value="join"] {
+  background: var(--lime);
+  color: #11220b;
+}
+#survey #contribute[aria-pressed="false"],
+#join button[value="local"] {
+  background: #263743;
+  color: white;
+}
+#join button {
+  flex: 1;
+  min-height: 46px;
+  font-weight: 650;
+  border-radius: 10px;
+}

@@ -67,6 +67,7 @@ try {
   assert.ok(await p.isDisabled("#target"));
   await p.fill("#note", "正前方 5 米");
   await p.click("#save");
+  await p.click('#join [value="local"]');
   await p.getByText("本机记录 · 1").waitFor();
   assert.equal(await p.evaluate(() => window.running), false);
   await p.selectOption("#target", "center");
