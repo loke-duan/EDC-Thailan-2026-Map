@@ -722,3 +722,117 @@ em {
 #cards[aria-pressed="true"] {
   color: var(--lime);
 }
+#dates #facilities {
+  gap: 5px;
+  font-size: 14px;
+  border: 1px solid #45575f;
+  color: #e4eef2;
+}
+#dates #facilities.active {
+  color: var(--lime);
+  border-color: var(--lime);
+  background: #213123;
+}
+.poi-icon {
+  display: grid;
+  place-items: center;
+  background: var(--poi);
+  color: #0b1420;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border-radius: 50%;
+  font: bold 10px/1 system-ui;
+}
+.poi-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.2;
+}
+.poi-icon.aid svg {
+  fill: white;
+  stroke: white;
+}
+.poi {
+  height: 30px;
+  width: 30px;
+}
+.poi .poi-icon {
+  box-shadow:
+    0 0 0 2px #07141b,
+    0 2px 7px #0009;
+}
+.poi-icon.cluster {
+  background:
+    linear-gradient(#101922, #101922) padding-box,
+    var(--ring) border-box;
+  border: 3px solid transparent;
+  color: white;
+  font-size: 13px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.filters button {
+  padding: 10px 9px;
+  border: 1px solid #39474e;
+  background: #18252e;
+  border-radius: 12px;
+  font-size: 14px;
+  justify-content: start;
+  gap: 7px;
+}
+.filters small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.filters [aria-pressed="true"] {
+  background: #263923;
+  color: var(--lime);
+  border-color: var(--lime);
+}
+.filter-actions {
+  display: flex;
+  margin-top: 16px;
+  gap: 8px;
+}
+.filter-actions button {
+  min-height: 44px;
+  padding: 0 14px;
+  background: #25333f;
+  border-radius: 12px;
+}
+#done {
+  margin-left: auto;
+  background: var(--lime);
+  color: #102112;
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  #dates:has(#facilities:not([hidden])) {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  #dates button {
+    gap: 4px;
+    font-size: 14px;
+  }
+  #dates #facilities {
+    font-size: 13px;
+  }
+  #facilities svg {
+    width: 16px;
+  }
+}
+@media (max-width: 365px) {
+  #dates:has(#facilities:not([hidden])) span {
+    display: none;
+  }
+  .filters button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 8px 5px;
+  }
+}

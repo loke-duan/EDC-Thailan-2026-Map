@@ -64,3 +64,29 @@ test("十二月场图标中心与六舞台锚点一致", () => {
     );
   });
 });
+import types from "../src/facilities.json" with { type: "json" };
+test("十类设施点位均唯一且在裁切范围内", () => {
+  const counts = {
+    wc: 5,
+    water: 3,
+    aid: 6,
+    bar: 10,
+    food: 7,
+    vipwc: 5,
+    locker: 3,
+    info: 1,
+    lost: 1,
+    topup: 14,
+  };
+  assert.deepEqual(
+    Object.fromEntries(types.map((t) => [t.id, t.points.length])),
+    counts,
+  );
+  const coords = new Set();
+  for (const { points } of types)
+    for (const [x, y] of points) {
+      assert.ok(x >= 0 && x <= config.width && y >= 0 && y <= config.height);
+      coords.add([x, y].join(","));
+    }
+  assert.equal(coords.size, 55);
+});

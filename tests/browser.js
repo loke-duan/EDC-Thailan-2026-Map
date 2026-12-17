@@ -61,12 +61,49 @@ try {
   await page.locator(".points-only").waitFor();
   assert.equal(await page.locator(".badge:visible").count(), 6);
   await click("#tools button:last-child");
+  const total = () =>
+    page
+      .locator(".poi")
+      .evaluateAll((nodes) =>
+        nodes.reduce((n, el) => n + Number(el.dataset.count), 0),
+      );
+  await click("#facilities");
+  assert.equal(await page.locator("[data-type]").count(), 10);
+  for (const id of ["wc", "aid", "water"])
+    await click('[data-type="' + id + '"]');
+  await click("#done");
+  assert.equal(await total(), 14);
+  assert.equal(await page.locator(".pin:visible").count(), 0);
+  await page.screenshot({ path: ".local/" + engine + "-facilities.png" });
+  await click(".cluster");
+  await page.waitForFunction(
+    () => document.querySelector(".leaflet-image-layer").width > 600,
+  );
+  assert.equal(await total(), 14);
+  await click("#tools button:last-child");
+  await click("#facilities");
+  await click("#all");
+  assert.equal(await total(), 55);
+  await click("#clear");
+  assert.equal(await total(), 0);
+  await click('[data-type="water"]');
+  await click("#done");
+  assert.equal(await total(), 3);
+  await click(".poi");
+  await check(".leaflet-popup-content", "饮水点");
   await ctx.setOffline(true);
   await page.close();
   page = await ctx.newPage();
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date("2026-12-20T01:31:00+08:00"));
   await page.goto(url);
+  await page.locator(".poi").first().waitFor();
+  assert.equal(await total(), 3);
+  await check("#facilities", "设施 1");
+  await click("#facilities");
+  await click('[data-type="water"]');
+  await click("#done");
+  assert.equal(await total(), 0);
   await page.locator(".pin").first().waitFor();
   await check("#time", "20 日 00:31");
   await check(".pin", "Martin Garrix");

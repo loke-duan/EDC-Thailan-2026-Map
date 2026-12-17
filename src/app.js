@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { installFacilities } from "./facilities.js";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
 import data from "./schedule.json";
@@ -83,7 +84,11 @@ const map = L.map("map", {
   zoomAnimation: false,
   markerZoomAnimation: false,
 });
-let hideCards = false;
+const hasFacilities = installFacilities(map, dialog, icon, (active) => {
+  hideCards = active;
+  paintMap();
+});
+let hideCards = hasFacilities();
 let art,
   layout = config,
   base,
@@ -104,7 +109,7 @@ function fit() {
   base = Math.log2(Math.min(x / w, (y - (x / y < 1.35 ? 128 : 76)) / h));
   map
     .setMinZoom(base - 0.7)
-    .setMaxZoom(base + 2)
+    .setMaxZoom(base + 3.5)
     .setView([h / 2, w / 2], base, { animate: false });
   map.setMaxBounds([
     [-h * 0.5, -w * 0.5],
@@ -188,7 +193,7 @@ controls[3].innerHTML = icon(
   "M12 2V6M12 18V22M2 12H6M18 12H22M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12",
 );
 controls[3].onclick = () => {
-  hideCards = false;
+  hideCards = hasFacilities();
   fit();
 };
 const favorites = () => sets.filter((r) => saved.has(r.id));
@@ -245,8 +250,9 @@ function render(rebuild = false) {
   $("nav")
     .querySelectorAll("button")
     .forEach((b, i) => b.setAttribute("aria-pressed", view === i));
+  $("#facilities").hidden = view !== 0;
   $("#dates")
-    .querySelectorAll("button")
+    .querySelectorAll("button:not(#facilities)")
     .forEach((b, i) => b.setAttribute("aria-pressed", day === days[i]));
   $("#time").textContent = stamp(t);
   $("#mode").textContent =
@@ -295,7 +301,7 @@ document.addEventListener("click", (e) => {
     view = [...$("nav").children].indexOf(b);
     render(true);
   }
-  if (b.closest("#dates")) {
+  if (b.closest("#dates") && b.id !== "facilities") {
     const d = days[[...$("#dates").children].indexOf(b)];
     t = Math.min(d.end, d.start + t - day.start);
     day = d;
