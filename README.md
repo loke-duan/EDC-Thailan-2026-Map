@@ -12,6 +12,15 @@
 - **我的行程**　按开演时间排序，倒计时以真实时钟为准。重叠场次都会标记冲突，首尾相接可以连续收藏。
 - 拖滑杆可逐分钟预览。「回到现在」恢复自动校时。开场前默认预览第一场，闭幕后仍可回看。右上角信息按钮可查数据核对时间和手动检查应用更新。更新来自部署站点，主办方改表后需要维护者重新导入并部署。
 
+## 现场 GPS 采集
+
+1. 出发前从将要使用的浏览器或主屏幕入口联网打开一次，确认「离线可用」。使用同一入口采集和导出。不要使用隐私浏览。
+2. 点顶部「GPS 采集」选择地标，或点舞台详情的「采集此舞台 GPS」。小图圆点是图面参考点，未显示手机位置。优先选能明确辨认的路口、折点、入口，分散覆盖场地。请留在安全、允许通行的位置。
+3. 站定后点「开始采集」，允许精确定位。每轮最多 30 秒，可提前停止。点「保存此点」保存这轮手机报告精度最佳的一次读数。建议尽量达到 ±10 米，重复测量，舞台点注明相对护栏、舞台中心的方向和距离。精度是设备估计值。关闭面板或切到后台会停止采集，未保存的点关闭后会丢失。断网时能否获得新读数取决于设备和环境。
+4. 记录通过 IndexedDB 保存在本机，支持逐条删除。若提示无法写入，请在退出前立即导出。点击「导出 JSON」保存到文件，支持系统文件分享的设备还可点「分享」。清理网站数据或浏览器回收存储可能导致记录丢失，建议分批备份。
+
+文件包含精确经纬度、UTC 采集时间、水平精度（米）、有效读数数目、备注、点位 ID 和底图像素坐标。仅私下发给可信的校准人员，勿提交到公开仓库。可合并多台设备的记录，复核后只需分发地图校准参数。原始数据不会自动同步。
+
 ## 本地运行
 
 使用 Node.js 24、npm 和 Python 3（仅导入需要）。安装依赖后，开发模式用 `npm run dev`，不注册离线缓存。按项目规范每次构建前递增补丁版本，在 [CHANGELOG](CHANGELOG.md) 记录该版本变更。
@@ -31,8 +40,10 @@ npm run preview -- --host 127.0.0.1 --strictPort
 
 ```sh
 npm run e2e
+node tests/survey.js
 npx playwright install webkit
 ENGINE=webkit npm run e2e
+ENGINE=webkit node tests/survey.js
 node tests/update.js
 ```
 
@@ -65,11 +76,11 @@ git diff -- src/schedule.json
 
 ### GPS 校准状态
 
-当前版本不请求位置权限。[EDMDb](https://edmdb.net/venues/rhythm-park) 和 [Time Out](https://www.timeout.com/phuket/music/see-photos-rhythm-park-edc-thailand) 的场馆标记相距约 22 米，只适合查找场馆，不能当作同一个精确的场内控制点。
+仅主动开始采集时请求位置权限，暂不在图上显示当前位置。[EDMDb](https://edmdb.net/venues/rhythm-park) 和 [Time Out](https://www.timeout.com/phuket/music/see-photos-rhythm-park-edc-thailand) 的场馆标记相距约 22 米，只适合查找场馆，不能当作同一个精确的场内控制点。
 
 2026-12-17 对照 [Esri World Imagery 卫星影像](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=98.303,8.003,98.315,8.011&bboxSR=4326&imageSR=3857&size=1440,970&format=jpg&f=image)（Vantor，2026-04-26，中心位置元数据标称精度 8.47 米），估读 Rainbow Road 西端、Daisy Lane 西端和折点、中央交汇处、北侧支路端点及 Power Path 端点。每次保留一个点用于检查，用其余五点拟合卫星影像到场地图的变换。相似变换的留出均方根误差折合约 35 米，仿射变换约 42 米，最差约 64 米。结果反映两个图面的匹配程度，未包含手机定位误差。临时舞台不能从该期影像中确认。
 
-启用定位前，需要在场内不同方向采集可明确对应的实测坐标、手机报告的精度和采集时间，另留独立检查点复核入口、道路和舞台周边。仅使用场馆搜索结果或图片边界不能校准当前位置。
+显示当前位置前，需要在场内不同方向采集可明确对应的实测坐标、手机报告的精度和采集时间，另留独立检查点复核入口、道路和舞台周边。仅使用场馆搜索结果或图片边界不能校准当前位置。
 
 ## Cloudflare Workers Static Assets
 

@@ -112,16 +112,16 @@ try {
       .locator("img.leaflet-image-layer")
       .evaluate((i) => i.complete && i.naturalWidth > 0),
   );
-  await page.locator("input").press("End");
+  await page.locator("input[type=range]").press("End");
   await check(".pin", "已结束");
   for (let i = 1; i <= 3; i++)
     await click("#dates button:nth-child(" + i + ")");
-  const r = await page.locator("input").boundingBox();
+  const r = await page.locator("input[type=range]").boundingBox();
   await page.mouse.move(r.x + r.width - 9, r.y + 15);
   await page.mouse.down();
   await page.mouse.move(r.x + 90, r.y + 15, { steps: 10 });
   await page.mouse.up();
-  assert.ok(Number(await page.locator("input").inputValue()) < 200);
+  assert.ok(Number(await page.locator("input[type=range]").inputValue()) < 200);
   await click("nav button:nth-child(3)");
   await check("#trip", "我的行程 · 2");
   await click("nav button:first-child");

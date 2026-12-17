@@ -282,7 +282,7 @@ footer {
   margin-left: auto;
   min-height: 36px;
 }
-input {
+input[type="range"] {
   display: block;
   width: 100%;
   appearance: none;
@@ -834,5 +834,199 @@ em {
     font-size: 12px;
     gap: 4px;
     padding: 8px 5px;
+  }
+}
+.utilities,
+.survey-actions,
+.survey-preview,
+#records > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#gps,
+.stage-survey,
+#survey button:not(.close) {
+  border-radius: 10px;
+  background: #213123;
+  color: var(--lime);
+  padding: 0 12px;
+  min-height: 42px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.stage-survey {
+  margin-top: 8px;
+}
+#survey label {
+  font-weight: 600;
+}
+#survey select,
+#note {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: #192731;
+  color: white;
+  border: 1px solid #465b65;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  min-height: 44px;
+}
+#survey p,
+.survey-preview,
+#fix,
+#records {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c7d4d9;
+}
+#survey p {
+  margin: 8px 0 14px;
+}
+.survey-preview > div {
+  position: relative;
+  width: 108px;
+  flex: none;
+}
+.survey-preview img {
+  width: 100%;
+  display: block;
+}
+.survey-preview i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--lime);
+  border: 2px solid #08110c;
+  box-shadow: 0 0 0 1px white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+#fix,
+#records {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#fix {
+  min-height: 43px;
+  margin: 12px 0;
+  color: #dbeabc;
+  font-variant-numeric: tabular-nums;
+}
+.survey-actions {
+  margin: 10px 0;
+}
+#survey #start,
+#survey #save {
+  flex: 1;
+  min-height: 46px;
+}
+#survey #save:enabled {
+  background: var(--lime);
+  color: #14220b;
+}
+#survey button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#count {
+  margin-right: auto;
+  font-size: 14px;
+}
+#records > div {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+#survey #records button {
+  flex: none;
+  background: transparent;
+  color: #ffa6a6;
+}
+#survey {
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+@media (max-width: 950px) {
+  #gps {
+    font-size: 12px;
+    padding: 0 8px;
+    min-height: 36px;
+  }
+  .utilities {
+    gap: 6px;
+  }
+  header {
+    padding-inline: 12px;
+  }
+  .brand small {
+    letter-spacing: 0.5px;
+  }
+}
+@media (max-width: 365px) {
+  .brand img {
+    display: none;
+  }
+  #info {
+    font-size: 11px;
+  }
+  .utilities {
+    gap: 3px;
+  }
+  #survey button:not(.close) {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+.utilities,
+.brand {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  header {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand strong {
+    font-size: 15px;
+  }
+  .brand small {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .brand img {
+    width: 28px;
+  }
+  #gps {
+    padding: 0 6px;
+  }
+  #info {
+    gap: 4px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 350px) {
+  .brand strong {
+    font-size: 14px;
+  }
+  .brand small {
+    font-size: 7px;
+  }
+  #ready:before {
+    margin-right: 3px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  nav button {
+    padding-inline: 9px;
+  }
+  .brand strong {
+    font-size: 17px;
   }
 }

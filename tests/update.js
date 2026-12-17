@@ -34,7 +34,7 @@ try {
   await p.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await p.locator(".pin").first().click();
   await p.locator("[data-save]").first().click();
-  await p.locator(".close").click();
+  await p.locator("dialog[open] .close").click();
   broken = true;
   await p.locator("#info").click();
   await p.locator("#refresh").click();

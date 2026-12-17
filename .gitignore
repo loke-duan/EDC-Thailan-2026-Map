@@ -2,3 +2,5 @@ node_modules/
 dist/
 .local/
 .wrangler/
+
+edc-gps-*.json

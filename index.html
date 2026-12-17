@@ -22,7 +22,10 @@
         </div>
       </div>
       <nav></nav>
-      <button id="info"><span id="ready">离线准备中</span> <b>ⓘ</b></button>
+      <div class="utilities">
+        <button id="gps" aria-haspopup="dialog">GPS 采集</button>
+        <button id="info"><span id="ready">离线准备中</span> <b>ⓘ</b></button>
+      </div>
     </header>
     <section id="dates"></section>
     <main>
@@ -50,6 +53,36 @@
     <dialog>
       <button class="close" aria-label="关闭">×</button>
       <article></article>
+    </dialog>
+    <dialog id="survey" aria-labelledby="survey-title">
+      <button class="close" aria-label="关闭采集">×</button>
+      <h2 id="survey-title">现场 GPS 采集</h2>
+      <p>用于校准场地图。点击开始才请求位置，仅在本机保存，不会自动上传。</p>
+      <label for="target">所在舞台或地标</label>
+      <select id="target"></select>
+      <div class="survey-preview">
+        <div><img src="/venue.svg" alt="" /><i></i></div>
+        <span id="hint"></span>
+      </div>
+      <input
+        type="text"
+        id="note"
+        maxlength="120"
+        autocomplete="off"
+        aria-label="站位备注"
+        placeholder="选填 · 例如正对舞台，距前排护栏 5 米"
+      />
+      <div id="fix" role="status"></div>
+      <div class="survey-actions">
+        <button id="start">开始采集</button
+        ><button id="save" disabled>保存此点</button>
+      </div>
+      <div class="survey-actions">
+        <strong id="count"></strong
+        ><button id="download" disabled>导出 JSON</button
+        ><button id="share" hidden>分享</button>
+      </div>
+      <div id="records"></div>
     </dialog>
     <script type="module" src="/src/app.js"></script>
   </body>

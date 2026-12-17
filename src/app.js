@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { openSurvey } from "./survey.js";
 import { installFacilities } from "./facilities.js";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
@@ -67,7 +68,7 @@ let followClock = true;
 let view = 0,
   selected,
   registration;
-const slider = $("input"),
+const slider = $("input[type=range]"),
   dialog = $("dialog"),
   table = $("#table");
 $("nav").innerHTML = ["地图", "时间表", "我的行程"]
@@ -209,6 +210,14 @@ function openStage(s, focus) {
   const next = rows.find((a) => a.start > t);
   $("article").innerHTML =
     `<h2 style="color:${s.color}">${s.glyph} ${s.name}</h2><p>12 月 ${day.n} 日 · ${next ? "下一场 " + clock(next.start) + " " + safe(next.artist) : "没有后续场次"}</p>${storageError ? "<p>存储不可用，收藏仅本次有效</p>" : ""}${rows.map((a) => row(a)).join("")}`;
+  const surveyButton = document.createElement("button");
+  surveyButton.className = "stage-survey";
+  surveyButton.textContent = "采集此舞台 GPS";
+  surveyButton.onclick = () => {
+    dialog.close();
+    openSurvey(s.id);
+  };
+  $("article h2").after(surveyButton);
   if (!dialog.open) dialog.showModal();
   if (focus)
     dialog.querySelector(".playing")?.scrollIntoView({ block: "center" });
@@ -359,10 +368,11 @@ document.addEventListener("visibilitychange", () => {
     registration?.update().catch(() => {});
   }
 });
+$("#gps").onclick = () => openSurvey();
 $("#info").onclick = () => {
   selected = null;
   $("article").innerHTML =
-    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。场地图与卫星影像的道路位置存在数十米偏差，暂未启用 GPS 定位。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
+    `<h2>EDC Thailand 2026</h2><p>Rhythm Park · Phuket<br>泰国时间 UTC+7 · 非官方助手 v${version}</p><p>演出按计划推算，现场变动以主办方为准。舞台位置依据 <a href="${config.source}" target="_blank" rel="noopener">12 月场转载图</a> 独立绘制，圆点标示舞台，引线仅连接演出卡片。未经主办方复核或实地测量，不能用于导航。场地图与卫星影像的道路位置存在数十米偏差，暂不显示当前位置。可用「GPS 采集」记录现场校准点。</p><p>排期核对于 ${data.checked.slice(0, 16).replace("T", " ")}<br>${data.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${18 + i} 日官方排期</a>`).join("　")}</p><p>首次联网请等到「离线可用」。iPhone 可在 Safari 分享菜单中添加到主屏幕，随后从主屏幕联网打开一次。收藏仅保存在当前浏览器。</p><button id="refresh">检查应用与排期更新</button><p id="result"></p>`;
   dialog.showModal();
   $("#refresh").onclick = async () => {
     const output = $("#result");
@@ -380,7 +390,14 @@ $("#info").onclick = () => {
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   let controlled = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.oncontrollerchange = () => {
-    if (controlled) location.reload();
+    if (controlled) {
+      const survey = $("#survey");
+      if (survey.open)
+        survey.addEventListener("close", () => location.reload(), {
+          once: true,
+        });
+      else location.reload();
+    }
     controlled = true;
   };
   navigator.serviceWorker
