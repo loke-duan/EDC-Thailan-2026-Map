@@ -170,7 +170,9 @@ main {
   background: #1681ff;
   border: 3px solid white;
   border-radius: 50%;
-  box-shadow: 0 0 0 7px #1681ff50, 0 1px 5px #0009;
+  box-shadow:
+    0 0 0 7px #1681ff50,
+    0 1px 5px #0009;
 }
 #map:after {
   content: "";
@@ -847,17 +849,12 @@ em {
     padding: 8px 5px;
   }
 }
-.utilities,
-.survey-actions,
-.survey-preview,
-#records > div {
+.utilities {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-#gps,
-.stage-survey,
-#survey button:not(.close) {
+#gps {
   border-radius: 10px;
   background: #213123;
   color: var(--lime);
@@ -866,100 +863,86 @@ em {
   font-weight: 600;
   font-size: 14px;
 }
-.stage-survey {
-  margin-top: 8px;
-}
-#survey label {
-  font-weight: 600;
-}
-#survey select,
-#note {
-  display: block;
-  width: 100%;
-  margin: 8px 0;
-  padding: 10px 12px;
-  background: #192731;
-  color: white;
-  border: 1px solid #465b65;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 16px;
-  min-height: 44px;
-}
-#survey p,
-.survey-preview,
-#fix,
-#records {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #c7d4d9;
-}
-#survey p {
-  margin: 8px 0 14px;
-}
-.survey-preview > div {
-  position: relative;
-  width: 108px;
-  flex: none;
-}
-.survey-preview img {
-  width: 100%;
-  display: block;
-}
-.survey-preview i {
-  position: absolute;
-  width: 12px;
-  height: 12px;
+#gps[aria-expanded="true"] {
   background: var(--lime);
-  border: 2px solid #08110c;
-  box-shadow: 0 0 0 1px white;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+  color: #12200d;
+  min-width: 6em;
 }
-#fix,
-#records {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-#fix {
-  min-height: 43px;
-  margin: 12px 0;
-  color: #dbeabc;
-  font-variant-numeric: tabular-nums;
-}
-.survey-actions {
-  margin: 10px 0;
-}
-#survey #start,
-#survey #save {
-  flex: 1;
-  min-height: 46px;
-}
-#survey #save:enabled {
-  background: var(--lime);
-  color: #14220b;
-}
-#survey button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-#count {
-  margin-right: auto;
-  font-size: 14px;
-}
-#records > div {
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  padding: 10px 0;
-}
-#survey #records button {
-  flex: none;
-  background: transparent;
-  color: #ffa6a6;
+#gps:disabled {
+  opacity: 0.6;
 }
 #survey {
-  max-height: 92dvh;
-  overscroll-behavior: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: #13232c;
+  border-block: 1px solid #304650;
+  font-size: 12px;
+  color: #c5d2da;
+  line-height: 1.55;
+  position: relative;
+  z-index: 2;
+}
+#fix {
+  color: white;
+  font-size: 15px;
+}
+#survey > div > p {
+  margin: 2px 0;
+  font-size: 12px;
+}
+#survey summary {
+  color: var(--lime);
+  cursor: pointer;
+  padding-block: 3px;
+}
+#survey details[open] {
+  max-height: 30dvh;
+  overflow: auto;
+}
+#survey > div {
+  max-width: 460px;
+}
+#survey details p {
+  margin: 6px 0;
+}
+#cancel-survey {
+  flex: none;
+  color: white;
+  background: #263b47;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#synced {
+  position: absolute;
+  z-index: 600;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 10px 16px;
+  border-radius: 24px;
+  background: #10241f;
+  color: var(--lime);
+  pointer-events: none;
+}
+body:has(#survey:not([hidden])) :is(#dates, #cards, #timeline, .pin, .leader) {
+  display: none;
+}
+#map .crosshair {
+  cursor: grab;
+  touch-action: none;
+  color: var(--lime);
+  filter: drop-shadow(0 2px 4px #0009);
+}
+#map .crosshair:active {
+  cursor: grabbing;
+}
+.crosshair svg {
+  pointer-events: none;
 }
 @media (max-width: 950px) {
   #gps {
@@ -986,10 +969,6 @@ em {
   }
   .utilities {
     gap: 3px;
-  }
-  #survey button:not(.close) {
-    padding: 0 8px;
-    font-size: 13px;
   }
 }
 .utilities,
@@ -1040,49 +1019,4 @@ em {
   .brand strong {
     font-size: 17px;
   }
-}
-.sync-box {
-  background: #16242d;
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 14px;
-}
-.sync-box > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.sync-box summary,
-#sync-status {
-  font-size: 13px;
-  color: var(--muted);
-}
-.sync-box summary {
-  cursor: pointer;
-  padding-top: 9px;
-}
-#survey #contribute {
-  background: var(--lime);
-  color: #11220b;
-  flex: none;
-}
-#sync-status {
-  text-align: right;
-}
-#survey #contribute[aria-pressed="true"],
-#join button[value="join"] {
-  background: var(--lime);
-  color: #11220b;
-}
-#survey #contribute[aria-pressed="false"],
-#join button[value="local"] {
-  background: #263743;
-  color: white;
-}
-#join button {
-  flex: 1;
-  min-height: 46px;
-  font-weight: 650;
-  border-radius: 10px;
 }

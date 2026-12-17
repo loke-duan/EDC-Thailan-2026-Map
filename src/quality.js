@@ -25,3 +25,10 @@ export function acceptable(lat, lng, accuracy) {
     accuracy <= 30
   );
 }
+
+// map1 identifies the 920 × 700 venue artwork, origin at the top left.
+export function isMapPoint(point) {
+  if (typeof point !== "string") return false;
+  const parts = /^map1:(0|[1-9]\d{0,2}):(0|[1-9]\d{0,2})$/.exec(point);
+  return !!parts && Number(parts[1]) <= 920 && Number(parts[2]) <= 700;
+}

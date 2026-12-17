@@ -1,4 +1,4 @@
-import { pointIds, acceptable } from "../src/quality.js";
+import { pointIds, acceptable, isMapPoint } from "../src/quality.js";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 function median(values) {
@@ -57,6 +57,11 @@ export function summarize(rows) {
       lat: +estimate.lat.toFixed(6),
       lng: +estimate.lng.toFixed(6),
     });
+  }
+  // Free picks are independent observations, not votes for a fixed landmark.
+  for (const { point, lat, lng, accuracy } of rows) {
+    if (isMapPoint(point) && acceptable(lat, lng, accuracy))
+      report.push({ point, lat, lng, accuracy, status: "manual" });
   }
   return report;
 }

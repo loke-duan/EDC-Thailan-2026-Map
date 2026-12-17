@@ -1,4 +1,4 @@
-import { pointIds, acceptable } from "../src/quality.js";
+import { pointIds, acceptable, isMapPoint } from "../src/quality.js";
 const reply = (status, code) =>
   Response.json({ code }, { status, headers: { "Cache-Control": "no-store" } });
 const hex = /^[a-f0-9]{64}$/;
@@ -39,7 +39,7 @@ export default {
     if (
       typeof contributor !== "string" ||
       !hex.test(contributor) ||
-      !pointIds.includes(point) ||
+      (!pointIds.includes(point) && !isMapPoint(point)) ||
       !acceptable(lat, lng, accuracy)
     )
       return reply(422, "excluded");

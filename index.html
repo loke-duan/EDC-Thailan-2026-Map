@@ -23,12 +23,33 @@
       </div>
       <nav></nav>
       <div class="utilities">
-        <button id="gps" aria-haspopup="dialog">GPS 校准</button>
+        <button id="gps" aria-controls="survey" aria-expanded="false">
+          GPS 校准
+        </button>
         <button id="info"><span id="ready">离线准备中</span> <b>ⓘ</b></button>
       </div>
     </header>
     <section id="dates"></section>
+    <section id="survey" aria-label="GPS 校准" hidden>
+      <div>
+        <strong id="fix" role="status">拖动十字到实际位置，确认后上传</strong>
+        <p>继续使用此功能即表示您同意隐私条款。</p>
+        <details>
+          <summary>隐私条款</summary>
+          <p>
+            确认后，本次选点、精确经纬度、定位精度和随机去重码将发送至
+            Cloudflare，仅供维护者校准地图。不上传行程或连续位置，不在本机保存校准记录。
+          </p>
+          <p>
+            提交后无法撤回。维护者每次整理后清理原始记录，无固定到期日。应用不将
+            IP 写入业务库，平台会处理限流和日志，备份可能保留更久。
+          </p>
+        </details>
+      </div>
+      <button id="cancel-survey">取消</button>
+    </section>
     <main>
+      <div id="synced" role="status" hidden>校准点已同步到云端</div>
       <div id="map"></div>
       <div id="tools">
         <button aria-label="放大">＋</button><button aria-label="缩小">−</button
@@ -55,65 +76,6 @@
     <dialog>
       <button class="close" aria-label="关闭">×</button>
       <article></article>
-    </dialog>
-    <dialog id="survey" aria-labelledby="survey-title">
-      <button class="close" aria-label="关闭校准">×</button>
-      <h2 id="survey-title">GPS 校准</h2>
-      <section class="sync-box">
-        <div>
-          <button id="contribute" aria-pressed="false" disabled>开启校准</button
-          ><span id="sync-status" role="status"></span>
-        </div>
-        <details>
-          <summary>同步范围与保留期限</summary>
-          <p>
-            加入后，新保存的场内点位、经纬度、精度和随机去重码发往 Cloudflare
-            供维护者校准地图。备注与旧记录不上传。离线记录会在联网或重开时补传。
-          </p>
-          <p>
-            关闭后停止当前采集，取消未发送的队列。已提交的记录不撤回，维护者每次整理校准数据后清理原始点位，无固定到期日。平台备份可能留存更久。
-          </p>
-        </details>
-      </section>
-      <label for="target">所在舞台或地标</label>
-      <select id="target"></select>
-      <div class="survey-preview">
-        <div><img src="/venue.svg" alt="" /><i></i></div>
-        <span id="hint"></span>
-      </div>
-      <input
-        type="text"
-        id="note"
-        maxlength="120"
-        autocomplete="off"
-        aria-label="站位备注"
-        placeholder="选填 · 例如正对舞台，距前排护栏 5 米"
-      />
-      <div id="fix" role="status"></div>
-      <div class="survey-actions">
-        <button id="start">开始采集</button
-        ><button id="save" disabled>保存此点</button>
-      </div>
-      <div class="survey-actions">
-        <strong id="count"></strong
-        ><button id="download" disabled>导出 JSON</button
-        ><button id="share" hidden>分享</button>
-      </div>
-      <div id="records"></div>
-    </dialog>
-    <dialog id="join" aria-labelledby="join-title">
-      <h2 id="join-title">加入多人共采？</h2>
-      <p>
-        将本次和后续新保存的场内点位、精确经纬度、定位精度和随机去重码发往
-        Cloudflare，供维护者校准地图。备注和旧记录不上传。
-      </p>
-      <p>
-        离线时先存本机，联网后补传。关闭会取消未发送的记录。已提交的数据不撤回，维护者每次整理后清理原始点位，无固定到期日。平台备份可能留存更久。
-      </p>
-      <form method="dialog" class="survey-actions">
-        <button value="local">仅存本机</button
-        ><button value="join">加入共采</button>
-      </form>
     </dialog>
     <script type="module" src="/src/app.js"></script>
   </body>

@@ -86,3 +86,23 @@ test("同一设备连采不会增加票数，少量样本、低精度和离群�
   assert.equal(result.status, "review");
   assert.ok(Math.abs(result.lat - 8.00602) < 1e-6);
 });
+
+test("自由选点按底图边界校验，原样入库并单独列出", async () => {
+  for (const point of [
+    "map1:921:1",
+    "map1:0:701",
+    "map1:-1:0",
+    "map1:1.2:3",
+    "map1:1:2:x",
+    [],
+  ])
+    assert.equal((await send("POST", { point })).status, 422);
+  const point = "map1:920:700";
+  assert.equal(
+    (await send("POST", { point, token: "d".repeat(64) })).status,
+    200,
+  );
+  const row = db.prepare("SELECT * FROM samples WHERE point=?").get(point);
+  assert.equal(summarize([row]).at(-1).point, point);
+  assert.equal(summarize([row]).at(-1).status, "manual");
+});
